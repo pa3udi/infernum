@@ -176,8 +176,10 @@ public class PauseScreen implements Screen {
 
         if (resume || (confirm && selectedOption == 0)) {
             game.setScreen(gameScreen);
+            dispose();
         } else if (confirm && selectedOption == 1) {
             dispose();
+            gameScreen.dispose();
             game.setScreen(new MainMenuScreen(game));
         }
 
@@ -204,9 +206,8 @@ public class PauseScreen implements Screen {
 
     @Override
     public void dispose() {
-        AbstractGameScreen.setScore(0);
         batch.dispose();
         if (blurShader != null) blurShader.dispose();
-        // frozenFrame'i burada dispose etme — GameScreen'e ait olabilir
+        if (frozenFrame != null) frozenFrame.dispose(); // her duraklatmada yeniden alınıyor
     }
 }

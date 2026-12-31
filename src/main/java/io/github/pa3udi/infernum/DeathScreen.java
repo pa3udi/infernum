@@ -263,7 +263,6 @@ public class DeathScreen implements Screen {
 
     @Override
     public void dispose() {
-        AbstractGameScreen.setScore(0);
         batch.dispose();
         shapeRenderer.dispose();
     }

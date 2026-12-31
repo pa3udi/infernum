@@ -30,6 +30,8 @@ import com.badlogic.gdx.utils.viewport.ExtendViewport;
  * düşman spawn olur" ve "seviye ne zaman biter" olduğu için bunlar abstract
  * hook'lar (onModeTick, checkLevelState, onEnemyKilled, onPlayerDied) olarak
  * dışarı açıldı. Alt sınıflar sadece bunları implemente ediyor.
+ *
+ * Hook'ların hiçbiri constructor'dan çağrılmaz; ilk çağrı show() içindedir.
  */
 public abstract class AbstractGameScreen implements Screen {
 
@@ -100,6 +102,9 @@ public abstract class AbstractGameScreen implements Screen {
     protected static int score = 0;
     protected boolean isSlowed = false;
     protected boolean deathTimerStarted = false;
+    private boolean runStarted = false;
+    private boolean runEnded = false;
+    private boolean disposed = false;
     protected float bayonetAnimTime = 0f;
     protected boolean showBayonetAnim = false;
 
@@ -124,8 +129,6 @@ public abstract class AbstractGameScreen implements Screen {
         shapeRenderer = new ShapeRenderer();
 
         loadConfig();
-        this.difficulty = resolveDifficulty(config);
-        applyDifficultySettings();
 
         camera   = new OrthographicCamera();
         viewport = new ExtendViewport(WORLD_WIDTH, WORLD_HEIGHT, camera);
@@ -143,47 +146,7 @@ public abstract class AbstractGameScreen implements Screen {
             }
         });
 
-        shootCooldown   = new GameTickManager.TickTimer(shootCooldownTicks);
-        hitCooldown     = new GameTickManager.TickTimer(hitCooldownTicks);
-        slowdownTimer   = new GameTickManager.TickTimer(slowdownTicks);
-        deathTimer      = new GameTickManager.TickTimer(deathDelayTicks);
-        bayonetCooldown = new GameTickManager.TickTimer(bayonetCooldownTicks);
-
         loadAssets();
-        spawnPlayer();
-
-        hud = new HUD(font, shapeRenderer, heartTex, heartEmptyTex, regenHeartTex,
-                Hotbar1, Hotbar2, Hotbar3, game, entityManager, camera, uiCamera);
-
-        collisionHandler = new CollisionHandler(entityManager, bullets, bloods, player,
-                popSound, tinSound, splatSound, damageFlashManager,
-                new CollisionHandler.CollisionListener() {
-                    @Override
-                    public void onEnemyKilled(Entity e) {
-                        createBloodEffect(e.getX(), e.getY());
-                        if (e instanceof Enemy2) createTozEffect(e.getX(), e.getY());
-                        popSound.play(0.7f * MasterSound);
-                        AbstractGameScreen.this.onEnemyKilled(e);
-                    }
-                    @Override
-                    public void onPlayerDamaged() {
-                        playerTakeDamage();
-                    }
-                    @Override
-                    public void onPlayerSlowed(BloodParticle b) {
-                        isSlowed = true;
-                        slowdownTimer.start(tickManager.getCurrentTick());
-                        player.slowDown(300);
-                    }
-                });
-
-        shootingHandler = new ShootingHandler(player, bullets, shootSound, SmgSound, ShotgunSound,
-                camera, new ShootingHandler.ShootingListener() {
-            @Override
-            public void onShoot(GameTickManager.TickTimer newCooldown) {
-                shootCooldown = newCooldown;
-            }
-        });
     }
 
     // ---- Alt sınıfların doldurması gereken kısımlar ----------------------
@@ -194,19 +157,32 @@ public abstract class AbstractGameScreen implements Screen {
     /** config.json'daki zorluk mu, yoksa level'a özel bir zorluk mu kullanılacak. */
     protected abstract String resolveDifficulty(GameConfig config);
 
-    /** Her tick'te çağrılır: survival'da spawnManager, campaign'de wave scripti. */
+    /** Her tick'te, zamanlayıcılardan önce çağrılır (ör. düşman spawn'ı). */
     protected abstract void onModeTick(int currentTick);
 
     /** Düşman öldüğünde skor/objective güncellemesi (blood/pop sesi zaten ortak yapılıyor). */
     protected abstract void onEnemyKilled(Entity e);
 
-    /** Oyuncu öldüğünde (deathTimer bitince) hangi ekrana gidileceği. */
+    /** Oyuncu öldüğünde (deathTimer bitince) hangi ekrana gidileceği. Bir kez çağrılır. */
     protected abstract void onPlayerDied();
 
-    /** Ölüm dışındaki bitiş koşulları (seviye tamamlandı vb.) her render'da kontrol edilir. */
+    /**
+     * Ölüm dışındaki bitiş koşulları (seviye tamamlandı vb.) her render'da kontrol edilir.
+     * Bitirecek olan alt sınıf, ekran değiştirmeden önce {@link #endRun()} çağırmalı.
+     */
     protected abstract void checkLevelState();
 
     // ------------------------------------------------------------------
+
+    /**
+     * Oyunu bitirir. Sadece ilk çağrıda true döner; böylece tek bir bitiş ekranı açılır.
+     * Kaynaklar burada değil, render() içindeki güvenli noktada serbest bırakılır.
+     */
+    protected final boolean endRun() {
+        if (runEnded) return false;
+        runEnded = true;
+        return true;
+    }
 
     protected void applyDifficultySettings() {
         if ("ZOR".equals(difficulty)) {
@@ -293,13 +269,15 @@ public abstract class AbstractGameScreen implements Screen {
     }
 
     private void handleTick(int currentTick) {
+        if (runEnded) return; // aynı karedeki telafi tick'leri
         onModeTick(currentTick);
         checkAndStopTimers(currentTick);
     }
 
     protected void checkAndStopTimers(int currentTick) {
-        if (deathTimer.isRunning() && deathTimer.isFinished(currentTick)) {
+        if (deathTimer.isRunning() && deathTimer.isFinished(currentTick) && endRun()) {
             onPlayerDied();
+            return;
         }
 
         if (slowdownTimer.isRunning() && slowdownTimer.isFinished(currentTick)) {
@@ -330,6 +308,12 @@ public abstract class AbstractGameScreen implements Screen {
         tickManager.update(delta);
         shaderTime += delta;
 
+        if (runEnded) {
+            renderGame(); // yeni ekran bir sonraki karede çizilir; bu kare boş kalmasın
+            dispose();
+            return;
+        }
+
         if (Gdx.input.isKeyPressed(Input.Keys.Q)) Gdx.app.exit();
 
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
@@ -355,6 +339,8 @@ public abstract class AbstractGameScreen implements Screen {
         if (Gdx.input.isKeyJustPressed(Input.Keys.F12)) {
             CollisionExportUtil.export(wallLayer, lowObstacleLayer, "collision_flape.txt");
         }
+
+        if (runEnded) dispose();
     }
 
     protected void updateBayonetAnim(float delta) {
@@ -421,8 +407,69 @@ public abstract class AbstractGameScreen implements Screen {
                 score, bayonetCooldown, tickManager.getCurrentTick());
     }
 
+    /**
+     * PauseScreen'den dönüldüğünde de çağrılır; oyun yalnızca ilk seferinde kurulur.
+     */
     @Override
     public void show() {
+        if (runStarted) return;
+        runStarted = true;
+        setupRun();
+        loadMapAndRenderer();
+    }
+
+    /**
+     * Hook'lar constructor'dan değil buradan çağrılır; böylece alt sınıfın kendi
+     * alanları (ör. seviye bilgisi) hook'lar çalışmadan önce hazır olur.
+     */
+    private void setupRun() {
+        score = 0;
+        difficulty = resolveDifficulty(config);
+        applyDifficultySettings();
+
+        shootCooldown   = new GameTickManager.TickTimer(shootCooldownTicks);
+        hitCooldown     = new GameTickManager.TickTimer(hitCooldownTicks);
+        slowdownTimer   = new GameTickManager.TickTimer(slowdownTicks);
+        deathTimer      = new GameTickManager.TickTimer(deathDelayTicks);
+        bayonetCooldown = new GameTickManager.TickTimer(bayonetCooldownTicks);
+
+        spawnPlayer();
+
+        hud = new HUD(font, shapeRenderer, heartTex, heartEmptyTex, regenHeartTex,
+                Hotbar1, Hotbar2, Hotbar3, game, entityManager, camera, uiCamera);
+
+        collisionHandler = new CollisionHandler(entityManager, bullets, bloods, player,
+                popSound, tinSound, splatSound, damageFlashManager,
+                new CollisionHandler.CollisionListener() {
+                    @Override
+                    public void onEnemyKilled(Entity e) {
+                        createBloodEffect(e.getX(), e.getY());
+                        if (e instanceof Enemy2) createTozEffect(e.getX(), e.getY());
+                        popSound.play(0.7f * MasterSound);
+                        AbstractGameScreen.this.onEnemyKilled(e);
+                    }
+                    @Override
+                    public void onPlayerDamaged() {
+                        playerTakeDamage();
+                    }
+                    @Override
+                    public void onPlayerSlowed(BloodParticle b) {
+                        isSlowed = true;
+                        slowdownTimer.start(tickManager.getCurrentTick());
+                        player.slowDown(300);
+                    }
+                });
+
+        shootingHandler = new ShootingHandler(player, bullets, shootSound, SmgSound, ShotgunSound,
+                camera, new ShootingHandler.ShootingListener() {
+            @Override
+            public void onShoot(GameTickManager.TickTimer newCooldown) {
+                shootCooldown = newCooldown;
+            }
+        });
+    }
+
+    private void loadMapAndRenderer() {
         ShaderProgram.pedantic = false;
 
         shader1 = new ShaderProgram(
@@ -460,7 +507,7 @@ public abstract class AbstractGameScreen implements Screen {
                 bloodTex, tozTex, bayonetTex, hud, damageFlashManager, lighting);
     }
 
-    /** groundLayer/wallLayer hazır olduktan hemen sonra çağrılır (ör. SpawnManager.setGroundLayer). */
+    /** groundLayer/wallLayer hazır olduktan hemen sonra çağrılır (ground layer'a ihtiyaç duyan spawn kodu). */
     protected void onMapLoaded() {
     }
 
@@ -491,11 +538,15 @@ public abstract class AbstractGameScreen implements Screen {
 
     @Override
     public void dispose() {
+        if (disposed) return;
+        disposed = true;
         if (shader1       != null) shader1.dispose();
+        if (whiteShader   != null) whiteShader.dispose();
         if (mapShader     != null) mapShader.dispose();
         if (batch         != null) batch.dispose();
         if (shapeRenderer != null) shapeRenderer.dispose();
         if (mapRenderer   != null) mapRenderer.dispose();
         if (map           != null) map.dispose();
+        if (lighting      != null) lighting.dispose();
     }
 }

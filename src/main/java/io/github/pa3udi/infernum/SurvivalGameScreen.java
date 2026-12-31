@@ -7,16 +7,25 @@ package io.github.pa3udi.infernum;
  */
 public class SurvivalGameScreen extends AbstractGameScreen {
 
-    private SpawnManager spawnManager;
-
-    // DİKKAT: Bu alanlara başlangıç değeri verme! Değerleri super() içinden çağrılan
-    // applyDifficultySettings() atıyor; alan başlatıcıları super()'den SONRA çalıştığı
-    // için zorluğa göre seçilen değeri ezer.
-    private float baseSpawnInterval;
-    private float minSpawnInterval;
+    private final SpawnManager spawnManager;
 
     public SurvivalGameScreen(final Jgame game) {
         super(game);
+
+        String difficulty = resolveDifficulty(config);
+        float baseSpawnInterval;
+        float minSpawnInterval;
+        if ("ZOR".equals(difficulty)) {
+            baseSpawnInterval = 0.95f;
+            minSpawnInterval  = 0.3f;
+        } else if ("Ben Erlik Han'ım".equals(difficulty)) {
+            baseSpawnInterval = 0.5f;
+            minSpawnInterval  = 0f;
+        } else { // Normal
+            baseSpawnInterval = 1.2f;
+            minSpawnInterval  = 0.75f;
+        }
+
         spawnManager = new SpawnManager(entityManager, enemyTex, enemy2Tex, enemy3Tex,
                 game.rnd, baseSpawnInterval, minSpawnInterval);
     }
@@ -32,29 +41,8 @@ public class SurvivalGameScreen extends AbstractGameScreen {
     }
 
     @Override
-    protected void applyDifficultySettings() {
-        // Not: super.applyDifficultySettings() shoot/hit cooldown'ları zaten ayarlıyor,
-        // burada sadece survival'a özel spawn aralıklarını ekliyoruz.
-        super.applyDifficultySettings();
-        if ("ZOR".equals(difficulty)) {
-            baseSpawnInterval = 0.95f;
-            minSpawnInterval  = 0.3f;
-        } else if ("Ben Erlik Han'ım".equals(difficulty)) {
-            baseSpawnInterval = 0.5f;
-            minSpawnInterval  = 0f;
-        } else { // Normal
-            baseSpawnInterval = 1.2f;
-            minSpawnInterval  = 0.75f;
-        }
-    }
-
-    @Override
     protected void onMapLoaded() {
-        // spawnManager constructor'dan sonra oluştuğu için burada null olabilir
-        // (ilk çağrı super() içinden gelir); güvenli şekilde kontrol ediyoruz.
-        if (spawnManager != null) {
-            spawnManager.setGroundLayer(groundLayer);
-        }
+        spawnManager.setGroundLayer(groundLayer);
     }
 
     @Override
