@@ -28,9 +28,9 @@ public class Jgame extends Game {
     public static final int FONT_SIZE_160 = 160;
     public static final int FONT_SIZE_256 = 256;
 
-    private static final String TURKISH_CHARS =
-            "aâbcçdefgğhıijklmnoöprsştuüvwxyz" +
-                    "AÂBCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVWXYZ" +
+    static final String TURKISH_CHARS =
+            "aâbcçdefgğhıiîjklmnoöpqrsştuüûvwxyz" +
+                    "AÂBCÇDEFGĞHIİÎJKLMNOÖPQRSŞTUÜÛVWXYZ" +
                     "0123456789" +
                     ".,:;!?()[]{}+-*/'\" #<>|=";
 

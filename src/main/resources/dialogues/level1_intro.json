@@ -1,0 +1,18 @@
+[
+    {
+        "speaker": "Erlik Han",
+        "portrait": "enemy2.png",
+        "text": {
+            "tr": "Kapımdan içeri canlı giren ilk kişi sensin. Çıkan ise hiç olmadı.",
+            "en": "You are the first to walk through my gate alive. No one has ever walked out."
+        }
+    },
+    {
+        "speaker": "???",
+        "portrait": "player64.png",
+        "text": {
+            "tr": "Öyleyse ilk çıkan da ben olurum.",
+            "en": "Then I'll be the first to do that too."
+        }
+    }
+]
