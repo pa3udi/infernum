@@ -25,6 +25,9 @@ public class HUD {
     private static Color hudcolor = Color.WHITE;
     public static float hudScale = 1f;
 
+    private static final Weapons.WeaponType[] HOTBAR_ORDER =
+            {Weapons.WeaponType.PISTOL, Weapons.WeaponType.SHOTGUN, Weapons.WeaponType.SMG};
+
     private static final float UI_WIDTH  = 1024f;
     private static final float UI_HEIGHT = 768f;
 
@@ -58,7 +61,9 @@ public class HUD {
         renderUI(batch, isSlowed, slowRemaining, score);
         renderHotbar(batch, player);
         renderHearts(batch, player);
-        renderBayonetCooldownBar(batch, bayonetCooldown, currentTick);
+        if (player.hasWeapon(Weapons.WeaponType.BAYONET)) {
+            renderBayonetCooldownBar(batch, bayonetCooldown, currentTick);
+        }
         batch.end();
     }
 
@@ -89,7 +94,23 @@ public class HUD {
                 default -> current;
             };
         }
-        batch.draw(current, hotbarX, hotbarY, hotbarWidth, hotbarHeight);
+        if (player == null || ownsAll(player)) {
+            batch.draw(current, hotbarX, hotbarY, hotbarWidth, hotbarHeight);
+            return;
+        }
+        // Sadece sahip olunan silahların kutuları. Resimde üç kutu üst üste: 17 piksel arayla, 18 piksel boyunda.
+        float pixel = hotbarHeight / current.getHeight();
+        for (int i = 0; i < HOTBAR_ORDER.length; i++) {
+            if (!player.hasWeapon(HOTBAR_ORDER[i])) continue;
+            int top = i * 17;
+            batch.draw(current, hotbarX, hotbarY + hotbarHeight - (top + 18) * pixel, hotbarWidth, 18 * pixel,
+                    0, top, current.getWidth(), 18, false, false);
+        }
+    }
+
+    private static boolean ownsAll(Player player) {
+        for (Weapons.WeaponType type : HOTBAR_ORDER) if (!player.hasWeapon(type)) return false;
+        return true;
     }
 
     private void renderHearts(SpriteBatch batch, Player player) {

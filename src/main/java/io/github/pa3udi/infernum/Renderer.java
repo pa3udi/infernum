@@ -30,13 +30,16 @@ public class Renderer {
     private HUD hud;
     private DamageFlashManager damageFlashManager;
     private LightingManager lighting;
+    /** Haritanın üstüne, oyuncunun altına çizilen moda özel şeyler. */
+    private Runnable groundObjects;
 
     public Renderer(SpriteBatch batch, OrthographicCamera camera, OrthographicCamera uiCamera,
                     ExtendViewport viewport, OrthogonalTiledMapRenderer mapRenderer,
                     ShaderProgram shader1, ShaderProgram mapShader, ShaderProgram whiteShader,
                     TiledMapTileLayer groundLayer, EntityManager entityManager,
                     Texture bloodTex, Texture tozTex, Texture bayonetTex, HUD hud,
-                    DamageFlashManager damageFlashManager, LightingManager lighting) {
+                    DamageFlashManager damageFlashManager, LightingManager lighting,
+                    Runnable groundObjects) {
         this.batch         = batch;
         this.camera        = camera;
         this.viewport      = viewport;
@@ -52,6 +55,7 @@ public class Renderer {
         this.hud           = hud;
         this.damageFlashManager = damageFlashManager;
         this.lighting      = lighting;
+        this.groundObjects = groundObjects;
     }
 
     public void render(float shaderTime, Player player,
@@ -102,6 +106,7 @@ public class Renderer {
         camera.update();
 
         renderMap(shaderTime);
+        groundObjects.run();
         renderBayonetAnim(player, showBayonetAnim, bayonetAnimTime);
         renderWorld(player, bullets, bloods, tozlar, currentTick);
         renderEnemies(shaderTime, currentTick);

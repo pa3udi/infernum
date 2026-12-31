@@ -115,6 +115,8 @@ public abstract class AbstractGameScreen implements Screen {
     protected static final float UI_WIDTH     = 1024f;
     protected static final float UI_HEIGHT    = 768f;
     protected static final float BAYONET_RANGE = 150f;
+    protected static final float SPAWN_X = 2036f;
+    protected static final float SPAWN_Y = 1951f;
 
     protected EntityManager entityManager = new EntityManager();
     protected CollisionHandler collisionHandler;
@@ -229,10 +231,8 @@ public abstract class AbstractGameScreen implements Screen {
 
     /** Oyuncunun doğacağı yer moddan moda değişebilsin diye override edilebilir. */
     protected void spawnPlayer() {
-        float x = 2036;
-        float y = 1951;
         Texture playerTex = Assets.getTexture(Assets.Textures.PLAYER);
-        player = new Player(x, y, playerTex, 0);
+        player = new Player(SPAWN_X, SPAWN_Y, playerTex, 0);
         player.setHitCooldown(hitCooldown);
         player.setBayonetCooldown(bayonetCooldown);
         player.setWeapon(new Weapons(Weapons.WeaponType.PISTOL));
@@ -504,11 +504,16 @@ public abstract class AbstractGameScreen implements Screen {
 
         renderer = new Renderer(batch, camera, uiCamera, viewport, mapRenderer,
                 shader1, mapShader, whiteShader, groundLayer, entityManager,
-                bloodTex, tozTex, bayonetTex, hud, damageFlashManager, lighting);
+                bloodTex, tozTex, bayonetTex, hud, damageFlashManager, lighting,
+                this::drawGroundObjects);
     }
 
     /** groundLayer/wallLayer hazır olduktan hemen sonra çağrılır (ground layer'a ihtiyaç duyan spawn kodu). */
     protected void onMapLoaded() {
+    }
+
+    /** Haritanın üstüne, oyuncu ve düşmanların altına çizim yapmak isteyen modlar için. */
+    protected void drawGroundObjects() {
     }
 
     @Override

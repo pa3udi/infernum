@@ -1,16 +1,16 @@
 {
     "id": "level1",
     "displayName": {"tr": "Kapı", "en": "The Gate"},
-    "mapFile": "flape.tmx",
+    "mapFile": "level1.tmx",
     "introDialogueId": "level1_intro",
     "outroDialogueId": "level1_outro",
-    "objectiveType": "KILL_COUNT",
-    "objectiveValue": 20,
+    "objectiveType": "REACH_EXIT",
+    "startWeapons": [],
     "waves": [
-        {"delaySeconds": 2,  "enemyType": "ENEMY",  "count": 5},
-        {"delaySeconds": 12, "enemyType": "ENEMY2", "count": 5},
-        {"delaySeconds": 12, "enemyType": "ENEMY3", "count": 4},
-        {"delaySeconds": 15, "enemyType": "ENEMY",  "count": 6},
-        {"delaySeconds": 5,  "enemyType": "ENEMY2", "count": 6}
+        {"trigger": "pistol", "delaySeconds": 1, "enemyType": "ENEMY", "count": 1},
+        {"delaySeconds": 3, "enemyType": "ENEMY", "count": 1},
+        {"delaySeconds": 3, "enemyType": "ENEMY", "count": 2},
+        {"delaySeconds": 4, "enemyType": "ENEMY", "count": 2},
+        {"delaySeconds": 4, "enemyType": "ENEMY", "count": 3}
     ]
 }

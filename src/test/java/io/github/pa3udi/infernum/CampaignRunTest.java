@@ -2,6 +2,8 @@ package io.github.pa3udi.infernum;
 
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -94,7 +96,7 @@ class CampaignRunTest {
     }
 
     @Test
-    void wholeCampaignFlowFromMenuToCompletedLevel() {
+    void unarmedStartPistolThenDoorToSecondLevel() {
         game.setScreen(new MainMenuScreen(game));
         press(Input.Keys.DOWN);
         press(Input.Keys.ENTER);
@@ -108,24 +110,111 @@ class CampaignRunTest {
         game.frame();
         screen = shows(CampaignGameScreen.class);
 
+        // Silahsız başlar; tabancayı almadan düşman gelmez, ateş edilemez ve kapı açılmaz.
+        Player player = player();
+        assertNull(player.getWeapon());
+        ticks(100);
+        game.click(Input.Buttons.LEFT);
+        game.click(Input.Buttons.RIGHT);
+        press(Input.Keys.NUM_2);
+        assertNull(player.getWeapon());
+        assertEquals(0, ((Array<?>) HeadlessGame.get(screen, "bullets")).size);
+        assertFalse((Boolean) HeadlessGame.get(screen, "showBayonetAnim"));
+        assertEquals(0, enemies().size);
+        moveTo("exit");
+        ticks(2);
+        assertSame(screen, game.getScreen());
+
+        moveTo("pistol");
+        ticks(1);
+        assertEquals(Weapons.WeaponType.PISTOL, player.getWeapon().getType());
+        press(Input.Keys.NUM_3);
+        assertEquals(Weapons.WeaponType.PISTOL, player.getWeapon().getType());
+        game.click(Input.Buttons.LEFT);
+        game.frame();
+        assertEquals(1, ((Array<?>) HeadlessGame.get(screen, "bullets")).size);
+
+        moveTo("player");
         int killed = 0;
-        for (int i = 0; i < 20 * 60 && game.getScreen() == screen; i++) {
-            ((Player) HeadlessGame.get(screen, "player")).x = -5000; // düşmanlar yetişemesin
+        for (int i = 0; i < 20 * 30; i++) {
             int alive = enemies().size;
+            for (int k = 0; k < alive; k++) assertInstanceOf(Enemy.class, enemies().get(k));
             kill(alive);
             killed += alive;
             game.frame(TICK);
         }
-        assertEquals(20, killed);
+        assertEquals(9, killed);
+        assertSame(screen, game.getScreen()); // temizlemek yetmez, kapıya girmek gerekir
+        assertFalse(completed());
+
+        moveTo("exit");
+        ticks(1);
         shows(DialogueScreen.class);
         assertTrue(completed());
         assertTrue((Boolean) HeadlessGame.get(screen, "disposed"));
         press(Input.Keys.ENTER);
+        shows(DialogueScreen.class); // level2'nin girişi yok: ilk karede geçilir
+        game.frame();
+        screen = shows(CampaignGameScreen.class);
+        assertEquals("level2", ((LevelConfig) HeadlessGame.get(screen, "level")).id);
+        assertEquals(Weapons.WeaponType.PISTOL, player().getWeapon().getType());
+        game.frame();
+    }
+
+    private Player player() {
+        return (Player) HeadlessGame.get(screen, "player");
+    }
+
+    /** Oyuncuyu haritadaki objenin ortasına koyar. */
+    private void moveTo(String object) {
+        Vector2 center = ((LevelObjects) HeadlessGame.get(screen, "objects")).get(object).first()
+                .getCenter(new Vector2());
+        player().x = center.x - 32;
+        player().y = center.y - 32;
+    }
+
+    @Test
+    void enemiesSpawnInsideTheMapArea() {
+        LevelConfig level = CampaignManager.getInstance().loadLevel("level1");
+        level.waves = new Array<>(new WaveConfig[]{wave(0, EnemySpawner.EnemyType.ENEMY, 50)});
+        level.waves.first().spawnArea = "spawn";
+        play(level);
+        game.frame(TICK);
+        Rectangle area = ((LevelObjects) HeadlessGame.get(screen, "objects")).get("spawn").first();
+        float moved = 280 * TICK + 1; // düşmanlar aynı karede yürümeye başlar
+        assertEquals(50, enemies().size);
+        for (int i = 0; i < 50; i++) {
+            Entity e = enemies().get(i);
+            assertTrue(e.getX() + 32 >= area.x - moved && e.getX() + 32 <= area.x + area.width + moved, "x " + e.getX());
+            assertTrue(e.getY() + 32 >= area.y - moved && e.getY() + 32 <= area.y + area.height + moved, "y " + e.getY());
+        }
+    }
+
+    @Test
+    void pickedUpKnifeWorksWithoutLeavingTheHand() {
+        LevelConfig level = CampaignManager.getInstance().loadLevel("level1");
+        play(level);
+        moveTo("pistol");
+        ticks(1);
+        player().pickUpWeapon(Weapons.WeaponType.BAYONET);
+        assertEquals(Weapons.WeaponType.PISTOL, player().getWeapon().getType());
+        game.click(Input.Buttons.RIGHT);
+        game.frame();
+        assertTrue((Boolean) HeadlessGame.get(screen, "showBayonetAnim"));
+    }
+
+    @Test
+    void finishingLastLevelReturnsToLevelSelect() {
+        LevelConfig level = CampaignManager.getInstance().loadLevel("level1");
+        level.id = "level2"; // sıradaki son bölüm
+        level.outroDialogueId = null;
+        level.waves = new Array<>(new WaveConfig[]{wave(0, EnemySpawner.EnemyType.ENEMY, 1)});
+        play(level);
+        ticks(1);
+        kill(1);
+        moveTo("exit");
+        ticks(2);
         shows(LevelSelectScreen.class);
-        game.frame();
-        press(Input.Keys.ESCAPE);
-        shows(MainMenuScreen.class);
-        game.frame();
     }
 
     @Test

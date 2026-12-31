@@ -1,0 +1,15 @@
+{
+    "id": "level2",
+    "displayName": {"tr": "İçerisi", "en": "Inside"},
+    "mapFile": "flape.tmx",
+    "objectiveType": "KILL_COUNT",
+    "objectiveValue": 20,
+    "startWeapons": ["PISTOL"],
+    "waves": [
+        {"delaySeconds": 2,  "enemyType": "ENEMY",  "count": 5},
+        {"delaySeconds": 12, "enemyType": "ENEMY2", "count": 5},
+        {"delaySeconds": 12, "enemyType": "ENEMY3", "count": 4},
+        {"delaySeconds": 15, "enemyType": "ENEMY",  "count": 6},
+        {"delaySeconds": 5,  "enemyType": "ENEMY2", "count": 6}
+    ]
+}

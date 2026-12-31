@@ -88,8 +88,7 @@ public class LevelSelectScreen extends CampaignMenuScreen {
             playConfirm();
             LevelConfig level = levels.get(selected);
             dispose();
-            game.setScreen(new DialogueScreen(game, level.introDialogueId,
-                    () -> game.setScreen(new CampaignGameScreen(game, level))));
+            CampaignGameScreen.startWithIntro(game, level);
         }
     }
 }
