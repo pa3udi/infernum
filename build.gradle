@@ -17,8 +17,8 @@ ext {
     appName = "infernum"
     gdxVersion = '1.12.1'
     box2DLightsVersion = '1.5'
-    mainClassName = "io.github.pbodyMRTF.infernum.DesktopLauncher"
-    serverMainClassName = "io.github.pbodyMRTF.infernum.server.GameServer"
+    mainClassName = "io.github.pa3udi.infernum.DesktopLauncher"
+    serverMainClassName = "io.github.pa3udi.infernum.server.GameServer"
 }
 
 repositories {
@@ -62,6 +62,14 @@ dependencies {
 
     // Server
     serverRuntime "com.esotericsoftware:kryonet:2.22.0-RC1"
+
+    // Tests
+    testImplementation "org.junit.jupiter:junit-jupiter:5.11.4"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+}
+
+tasks.named("test") {
+    useJUnitPlatform()
 }
 
 // ============================================================
@@ -165,8 +173,8 @@ task serverDist(type: Jar) {
 
     // Only server + shared classes
     from(sourceSets.main.output) {
-        include 'io/github/pbodyMRTF/infernum/server/**'
-        include 'io/github/pbodyMRTF/infernum/shared/**'
+        include 'io/github/pa3udi/infernum/server/**'
+        include 'io/github/pa3udi/infernum/shared/**'
     }
 
     // KryoNet + transitive dependencies
