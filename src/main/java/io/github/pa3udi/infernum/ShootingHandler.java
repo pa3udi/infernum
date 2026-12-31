@@ -58,15 +58,15 @@ public class ShootingHandler {
 
             Bullet.BulletType bulletType = switch (w.getType()) {
                 case SHOTGUN -> {
-                    shotgunSound.play(0.7f * MasterSound);
+                    SoundVariation.play(shotgunSound, 0.7f * MasterSound);
                     yield Bullet.BulletType.AMMO;
                 }
                 case SMG -> {
-                    smgSound.play(0.7f * MasterSound);
+                    SoundVariation.play(smgSound, 0.7f * MasterSound);
                     yield Bullet.BulletType.AMMO_SMG;
                 }
                 default -> {
-                    shootSound.play(0.7f * MasterSound);
+                    SoundVariation.play(shootSound, 0.7f * MasterSound);
                     yield Bullet.BulletType.AMMO_PISTOL;
                 }
             };

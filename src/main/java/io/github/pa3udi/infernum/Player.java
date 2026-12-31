@@ -11,9 +11,14 @@ import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector3;
 
+import java.util.EnumSet;
+import java.util.Set;
+
 public class Player {
     private Weapons currentWeapon;
     private boolean weaponJustChanged = false;
+    /** Oyuncunun kullanabildiği silahlar; varsayılan olarak hepsi. */
+    private final Set<Weapons.WeaponType> ownedWeapons = EnumSet.allOf(Weapons.WeaponType.class);
 
     public float x, y;
 
@@ -92,19 +97,19 @@ public class Player {
     private void handleSwapping() {
         Controller c = getGamepad();
 
-        if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_1)) this.setWeapon(new Weapons(Weapons.WeaponType.PISTOL));
-        if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_2)) this.setWeapon(new Weapons(Weapons.WeaponType.SHOTGUN));
-        if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_3)) this.setWeapon(new Weapons(Weapons.WeaponType.SMG));
+        if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_1)) selectWeapon(Weapons.WeaponType.PISTOL);
+        if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_2)) selectWeapon(Weapons.WeaponType.SHOTGUN);
+        if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_3)) selectWeapon(Weapons.WeaponType.SMG);
 
-        if (gamepadJustPressed(c, GAMEPAD_BUTTON_X, prevButtonX)) this.setWeapon(new Weapons(Weapons.WeaponType.PISTOL));
-        if (gamepadJustPressed(c, GAMEPAD_BUTTON_Y, prevButtonY)) this.setWeapon(new Weapons(Weapons.WeaponType.SHOTGUN));
-        if (gamepadJustPressed(c, GAMEPAD_BUTTON_B, prevButtonB)) this.setWeapon(new Weapons(Weapons.WeaponType.SMG));
+        if (gamepadJustPressed(c, GAMEPAD_BUTTON_X, prevButtonX)) selectWeapon(Weapons.WeaponType.PISTOL);
+        if (gamepadJustPressed(c, GAMEPAD_BUTTON_Y, prevButtonY)) selectWeapon(Weapons.WeaponType.SHOTGUN);
+        if (gamepadJustPressed(c, GAMEPAD_BUTTON_B, prevButtonB)) selectWeapon(Weapons.WeaponType.SMG);
 
         boolean bayonetTriggered =
                 Gdx.input.isButtonJustPressed(Input.Buttons.RIGHT) ||
                         gamepadJustPressed(c, GAMEPAD_BUTTON_RIGHT_BUMPER, prevRightBumper);
 
-        if (bayonetTriggered) {
+        if (bayonetTriggered && hasWeapon(Weapons.WeaponType.BAYONET)) {
             if (bayonetCooldown != null && !bayonetCooldown.isRunning()) {
                 if (bayonetCallback != null) {
                     int killedCount = bayonetCallback.onBayonetUse();
@@ -113,11 +118,11 @@ public class Player {
                         int healsGiven = 0;
                         if (hp < MAX_HP) { regenHearts[hp] = true; hp++; healsGiven++; }
                         if (hp < MAX_HP) { regenHearts[hp] = true; hp++; healsGiven++; }
-                        if (healsGiven > 0) Assets.getSound(Assets.Sounds.POP).play(1.0f);
+                        if (healsGiven > 0) SoundVariation.play(Assets.getSound(Assets.Sounds.POP), 1.0f);
                     } else if (killedCount == 2 && hp < MAX_HP) {
                         regenHearts[hp] = true;
                         hp++;
-                        Assets.getSound(Assets.Sounds.POP).play(1.0f);
+                        SoundVariation.play(Assets.getSound(Assets.Sounds.POP), 1.0f);
                     }
                 }
             }
@@ -134,6 +139,11 @@ public class Player {
     }
 
     private boolean isBlocked(float nextX, float nextY, TiledMapTileLayer wallLayer, TiledMapTileLayer lowObstacleLayer) {
+        return isBlocked(nextX, nextY, texture.getWidth(), texture.getHeight(), wallLayer, lowObstacleLayer);
+    }
+
+    static boolean isBlocked(float nextX, float nextY, int width, int height,
+                             TiledMapTileLayer wallLayer, TiledMapTileLayer lowObstacleLayer) {
         if (wallLayer == null) return false;
         float unitScale = 3f;
         float tileW = wallLayer.getTileWidth()  * unitScale;
@@ -141,13 +151,13 @@ public class Player {
 
         float[][] points = {
                 {nextX, nextY},
-                {nextX + texture.getWidth(), nextY},
-                {nextX, nextY + texture.getHeight()},
-                {nextX + texture.getWidth(), nextY + texture.getHeight()},
-                {nextX + texture.getWidth() / 2, nextY},
-                {nextX + texture.getWidth() / 2, nextY + texture.getHeight()},
-                {nextX, nextY + texture.getHeight() / 2},
-                {nextX + texture.getWidth(), nextY + texture.getHeight() / 2}
+                {nextX + width, nextY},
+                {nextX, nextY + height},
+                {nextX + width, nextY + height},
+                {nextX + width / 2, nextY},
+                {nextX + width / 2, nextY + height},
+                {nextX, nextY + height / 2},
+                {nextX + width, nextY + height / 2}
         };
 
         for (float[] p : points) {
@@ -269,6 +279,30 @@ public class Player {
         this.currentWeapon    = weapon;
         this.gun              = Assets.getTexture(weapon.getGunTexturePath());
         this.weaponJustChanged = true;
+    }
+
+    private void selectWeapon(Weapons.WeaponType type) {
+        if (hasWeapon(type)) setWeapon(new Weapons(type));
+    }
+
+    public boolean hasWeapon(Weapons.WeaponType type) {
+        return ownedWeapons.contains(type);
+    }
+
+    /** Sadece bu silahlarla başlatır ve ilk ateşli silahı eline verir; liste boşsa eli boş kalır. */
+    public void setOwnedWeapons(Iterable<Weapons.WeaponType> types) {
+        ownedWeapons.clear();
+        currentWeapon = null;
+        for (Weapons.WeaponType type : types) {
+            ownedWeapons.add(type);
+            if (currentWeapon == null && type != Weapons.WeaponType.BAYONET) selectWeapon(type);
+        }
+    }
+
+    /** Yerden alınan silah. Bıçak sağ tıkla kullanıldığı için ele alınmaz. */
+    public void pickUpWeapon(Weapons.WeaponType type) {
+        ownedWeapons.add(type);
+        if (type != Weapons.WeaponType.BAYONET) selectWeapon(type);
     }
 
     public boolean isWeaponJustChanged() {

@@ -323,15 +323,15 @@ public class TutorialScreen implements Screen {
             Bullet.BulletType bulletType;
             switch (w.getType()) {
                 case SHOTGUN:
-                    ShotgunSound.play(0.7f);
+                    SoundVariation.play(ShotgunSound, 0.7f);
                     bulletType = Bullet.BulletType.AMMO;
                     break;
                 case SMG:
-                    SmgSound.play(0.7f);
+                    SoundVariation.play(SmgSound, 0.7f);
                     bulletType = Bullet.BulletType.AMMO_SMG;
                     break;
                 default:
-                    shootSound.play(0.7f);
+                    SoundVariation.play(shootSound, 0.7f);
                     bulletType = Bullet.BulletType.AMMO_PISTOL;
                     break;
             }
@@ -398,13 +398,13 @@ public class TutorialScreen implements Screen {
                 if (!e.dead && checkBulletHit(e.x, e.y, b.x, b.y)) {
                     int dmg;
                     switch (b.getBulletType()) {
-                        case AMMO_SMG:    splatSound.play();  dmg = 15; break;
-                        case AMMO_PISTOL: tinSound.play(1f);  dmg = 3; b.dead = true;  break;
-                        case AMMO:        tinSound.play(1f);  dmg = 2; b.dead = true;  break; // [SYNC] 1 → 2
+                        case AMMO_SMG:    SoundVariation.play(splatSound, 1f);  dmg = 15; break;
+                        case AMMO_PISTOL: SoundVariation.play(tinSound, 1f);  dmg = 3; b.dead = true;  break;
+                        case AMMO:        SoundVariation.play(tinSound, 1f);  dmg = 2; b.dead = true;  break; // [SYNC] 1 → 2
                         default:                              dmg = 1;  break;
                     }
                     e.hp -= dmg;
-                    if (e.hp <= 0) { createBloodEffect(e.x, e.y); popSound.play(0.7f); e.dead = true; }
+                    if (e.hp <= 0) { createBloodEffect(e.x, e.y); SoundVariation.play(popSound, 0.7f); e.dead = true; }
 
                 }
             }
@@ -417,13 +417,13 @@ public class TutorialScreen implements Screen {
                 if (!e.dead && checkBulletHit(e.x, e.y, b.x, b.y)) {
                     int dmg;
                     switch (b.getBulletType()) {
-                        case AMMO:        splatSound.play();                    dmg = 30; break; // [SYNC] 15 → 30
-                        case AMMO_SMG:    tinSound.play(1f); popSound.play(0.2f); dmg = 5;  b.dead = true; break; // [SYNC] 1 → 5
-                        case AMMO_PISTOL: tinSound.play(1f); popSound.play(0.2f); dmg = 14; b.dead = true; break; // [SYNC] 5 → 14
+                        case AMMO:        SoundVariation.play(splatSound, 1f);                    dmg = 30; break; // [SYNC] 15 → 30
+                        case AMMO_SMG:    SoundVariation.play(tinSound, 1f); SoundVariation.play(popSound, 0.2f); dmg = 5;  b.dead = true; break; // [SYNC] 1 → 5
+                        case AMMO_PISTOL: SoundVariation.play(tinSound, 1f); SoundVariation.play(popSound, 0.2f); dmg = 14; b.dead = true; break; // [SYNC] 5 → 14
                         default:                                                dmg = 1;  break;
                     }
                     e.hp -= dmg;
-                    if (e.hp <= 0) { createTozEffect(e.x, e.y); createBloodEffect(e.x, e.y); popSound.play(0.7f); e.dead = true; }
+                    if (e.hp <= 0) { createTozEffect(e.x, e.y); createBloodEffect(e.x, e.y); SoundVariation.play(popSound, 0.7f); e.dead = true; }
 
                 }
             }
@@ -436,13 +436,13 @@ public class TutorialScreen implements Screen {
                 if (!e.dead && checkBulletHit(e.x, e.y, b.x, b.y)) {
                     float dmg;
                     switch (b.getBulletType()) {
-                        case AMMO_PISTOL: splatSound.play(); dmg = 8f; break;
-                        case AMMO_SMG:    tinSound.play(1f); dmg = 2f; b.dead = true; break; // [SYNC] 0.5 → 2
-                        case AMMO:        tinSound.play(1f); dmg = 1f; b.dead = true; break; // [SYNC] 0.3 → 1
+                        case AMMO_PISTOL: SoundVariation.play(splatSound, 1f); dmg = 8f; break;
+                        case AMMO_SMG:    SoundVariation.play(tinSound, 1f); dmg = 2f; b.dead = true; break; // [SYNC] 0.5 → 2
+                        case AMMO:        SoundVariation.play(tinSound, 1f); dmg = 1f; b.dead = true; break; // [SYNC] 0.3 → 1
                         default:                             dmg = 1f; break;
                     }
                     e.hp -= dmg;
-                    if (e.hp <= 0) { createBloodEffect(e.x, e.y); popSound.play(0.7f); e.dead = true; }
+                    if (e.hp <= 0) { createBloodEffect(e.x, e.y); SoundVariation.play(popSound, 0.7f); e.dead = true; }
 
                 }
             }
@@ -469,7 +469,7 @@ public class TutorialScreen implements Screen {
         for (int i = 0; i < 50; i++)
             bloods.add(new BloodParticle(player.x + 32, player.y + 32, bloodTex));
         player.damage(1);
-        woodSound.play(0.9f);
+        SoundVariation.play(woodSound, 0.9f);
         hitCooldown.start(tickManager.getCurrentTick());
 
         if (player.dead && !deathTimerStarted) {
@@ -488,7 +488,7 @@ public class TutorialScreen implements Screen {
                 slowdownTimer.start(tickManager.getCurrentTick());
                 player.slowDown(300);
                 b.dead = true;
-                popSound.play(0.3f);
+                SoundVariation.play(popSound, 0.3f);
             }
         }
     }
@@ -513,24 +513,24 @@ public class TutorialScreen implements Screen {
 
     private int useBayonet() {
         int killedCount = 0;
-        sliceSound.play(1.2f);
+        SoundVariation.play(sliceSound, 1.2f);
         showBayonetAnim = true;
         bayonetAnimTime = 0f;
         bayonetCooldown.start(tickManager.getCurrentTick());
 
         for (Enemy e : enemies) {
             if (!e.dead && isInBayonetRange(e.x, e.y)) {
-                e.dead = true; createBloodEffect(e.x, e.y); popSound.play(1f); killedCount++;
+                e.dead = true; createBloodEffect(e.x, e.y); SoundVariation.play(popSound, 1f); killedCount++;
             }
         }
         for (Enemy2 e : enemies2) {
             if (!e.dead && isInBayonetRange(e.x, e.y)) {
-                e.dead = true; createBloodEffect(e.x, e.y); popSound.play(1f); killedCount++;
+                e.dead = true; createBloodEffect(e.x, e.y); SoundVariation.play(popSound, 1f); killedCount++;
             }
         }
         for (Enemy3 e : enemies3) {
             if (!e.dead && isInBayonetRange(e.x, e.y)) {
-                e.dead = true; createBloodEffect(e.x, e.y); popSound.play(1f); killedCount++;
+                e.dead = true; createBloodEffect(e.x, e.y); SoundVariation.play(popSound, 1f); killedCount++;
             }
         }
         return killedCount;

@@ -5,7 +5,7 @@ import com.badlogic.gdx.utils.Array;
 /** Bir campaign bölümü. Alan adları levels/*.json ile aynıdır. */
 public class LevelConfig {
 
-    public enum ObjectiveType { KILL_COUNT, SURVIVE_TIME }
+    public enum ObjectiveType { KILL_COUNT, SURVIVE_TIME, REACH_EXIT }
 
     /** Dosya adıyla aynı olmalı: levels/{id}.json */
     public String id;
@@ -19,7 +19,9 @@ public class LevelConfig {
     /** Sadece bilgi. Sırayı ve kilitleri CampaignManager.LEVEL_ORDER belirler. */
     public String nextLevelId;
     public ObjectiveType objectiveType;
-    /** KILL_COUNT için öldürme sayısı, SURVIVE_TIME için saniye. */
+    /** KILL_COUNT için öldürme sayısı, SURVIVE_TIME için saniye; REACH_EXIT kullanmaz. */
     public int objectiveValue;
+    /** Başlangıç silahları; yoksa hepsi, [] ise silahsız. Bıçak da (BAYONET) sayılır. */
+    public Array<Weapons.WeaponType> startWeapons;
     public Array<WaveConfig> waves;
 }

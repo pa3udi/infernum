@@ -315,7 +315,7 @@ public class OnlineGameScreen implements Screen {
                 for (EntitySnapshot neu : state.entities) {
                     if (old.id == neu.id && !old.dead && neu.dead) {
                         spawnBlood(neu.x + 32, neu.y + 32, 8);
-                        popSound.play(0.7f);
+                        SoundVariation.play(popSound, 0.7f);
                     }
                 }
             }
@@ -335,9 +335,9 @@ public class OnlineGameScreen implements Screen {
         // Ateş sesi
         for (PlayerSnapshot ps : state.players) {
             if (ps.firedThisTick) playShotSound(ps.firedBulletType);
-            if (ps.damagedThisTick) { spawnBlood(ps.x + 32, ps.y + 32, 50); woodSound.play(0.9f); }
+            if (ps.damagedThisTick) { spawnBlood(ps.x + 32, ps.y + 32, 50); SoundVariation.play(woodSound, 0.9f); }
             if (ps.bayonetUsedThisTick) {
-                sliceSound.play(1.2f);
+                SoundVariation.play(sliceSound, 1.2f);
                 bayonetAnimTimers.put(ps.playerId, 0f);
             }
         }
@@ -351,15 +351,15 @@ public class OnlineGameScreen implements Screen {
     }
 
     private void playHitSound(byte type) {
-        if (type == 0) tinSound.play(1f);
-        else if (type == 1) splatSound.play();
-        else if (type == 2) { tinSound.play(1f); popSound.play(0.2f); }
+        if (type == 0) SoundVariation.play(tinSound, 1f);
+        else if (type == 1) SoundVariation.play(splatSound, 1f);
+        else if (type == 2) { SoundVariation.play(tinSound, 1f); SoundVariation.play(popSound, 0.2f); }
     }
     private void playShotSound(byte bulletType) {
         // WeaponStats sabitleri: 0=AMMO(shotgun), 1=AMMO_SMG, 2=AMMO_PISTOL
-        if (bulletType == 0) shotgunSound.play(0.7f);
-        else if (bulletType == 1) smgSound.play(0.7f);
-        else if (bulletType == 2) shootSound.play(0.7f);
+        if (bulletType == 0) SoundVariation.play(shotgunSound, 0.7f);
+        else if (bulletType == 1) SoundVariation.play(smgSound, 0.7f);
+        else if (bulletType == 2) SoundVariation.play(shootSound, 0.7f);
     }
 
     // ---------------------------------------------------------------

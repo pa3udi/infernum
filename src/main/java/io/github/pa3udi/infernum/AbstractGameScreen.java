@@ -115,6 +115,8 @@ public abstract class AbstractGameScreen implements Screen {
     protected static final float UI_WIDTH     = 1024f;
     protected static final float UI_HEIGHT    = 768f;
     protected static final float BAYONET_RANGE = 150f;
+    protected static final float SPAWN_X = 2036f;
+    protected static final float SPAWN_Y = 1951f;
 
     protected EntityManager entityManager = new EntityManager();
     protected CollisionHandler collisionHandler;
@@ -229,10 +231,8 @@ public abstract class AbstractGameScreen implements Screen {
 
     /** Oyuncunun doğacağı yer moddan moda değişebilsin diye override edilebilir. */
     protected void spawnPlayer() {
-        float x = 2036;
-        float y = 1951;
         Texture playerTex = Assets.getTexture(Assets.Textures.PLAYER);
-        player = new Player(x, y, playerTex, 0);
+        player = new Player(SPAWN_X, SPAWN_Y, playerTex, 0);
         player.setHitCooldown(hitCooldown);
         player.setBayonetCooldown(bayonetCooldown);
         player.setWeapon(new Weapons(Weapons.WeaponType.PISTOL));
@@ -247,7 +247,7 @@ public abstract class AbstractGameScreen implements Screen {
 
     protected int getBayonetKills() {
         int killed = 0;
-        sliceSound.play(1.2f * MasterSound);
+        SoundVariation.play(sliceSound, 1.2f * MasterSound);
         showBayonetAnim = true;
         bayonetAnimTime = 0f;
         bayonetCooldown.start(tickManager.getCurrentTick());
@@ -255,7 +255,7 @@ public abstract class AbstractGameScreen implements Screen {
             if (!e.isDead() && isInBayonetRange(e.getX(), e.getY())) {
                 e.setDead(true);
                 createBloodEffect(e.getX(), e.getY());
-                popSound.play(1f * MasterSound);
+                SoundVariation.play(popSound, 1f * MasterSound);
                 onEnemyKilled(e);
                 killed++;
             }
@@ -384,7 +384,7 @@ public abstract class AbstractGameScreen implements Screen {
         for (int i = 0; i < 50; i++) bloods.add(new BloodParticle(player.x + 32, player.y + 32, bloodTex));
 
         player.damage(1);
-        woodSound.play(0.9f * MasterSound);
+        SoundVariation.play(woodSound, 0.9f * MasterSound);
         hitCooldown.start(tickManager.getCurrentTick());
 
         if (player.dead && !deathTimerStarted) {
@@ -445,7 +445,7 @@ public abstract class AbstractGameScreen implements Screen {
                     public void onEnemyKilled(Entity e) {
                         createBloodEffect(e.getX(), e.getY());
                         if (e instanceof Enemy2) createTozEffect(e.getX(), e.getY());
-                        popSound.play(0.7f * MasterSound);
+                        SoundVariation.play(popSound, 0.7f * MasterSound);
                         AbstractGameScreen.this.onEnemyKilled(e);
                     }
                     @Override
@@ -504,11 +504,16 @@ public abstract class AbstractGameScreen implements Screen {
 
         renderer = new Renderer(batch, camera, uiCamera, viewport, mapRenderer,
                 shader1, mapShader, whiteShader, groundLayer, entityManager,
-                bloodTex, tozTex, bayonetTex, hud, damageFlashManager, lighting);
+                bloodTex, tozTex, bayonetTex, hud, damageFlashManager, lighting,
+                this::drawGroundObjects);
     }
 
     /** groundLayer/wallLayer hazır olduktan hemen sonra çağrılır (ground layer'a ihtiyaç duyan spawn kodu). */
     protected void onMapLoaded() {
+    }
+
+    /** Haritanın üstüne, oyuncu ve düşmanların altına çizim yapmak isteyen modlar için. */
+    protected void drawGroundObjects() {
     }
 
     @Override

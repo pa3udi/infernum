@@ -3,6 +3,8 @@ package io.github.pa3udi.infernum;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Preferences;
 import com.badlogic.gdx.files.FileHandle;
+import com.badlogic.gdx.maps.tiled.TiledMap;
+import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.GdxRuntimeException;
 import com.badlogic.gdx.utils.Json;
@@ -14,7 +16,8 @@ public class CampaignManager {
 
     /** Bölüm sırasının tek tanımı. Yeni bölüm: levels/{id}.json + buraya bir satır. */
     static final List<String> LEVEL_ORDER = List.of(
-            "level1"
+            "level1",
+            "level2"
     );
 
     private static CampaignManager instance;
@@ -36,6 +39,12 @@ public class CampaignManager {
 
     public List<String> getLevelIds() {
         return levelOrder;
+    }
+
+    /** Sıradaki bölüm; bu sonuncuysa null. */
+    public String getNextLevelId(String levelId) {
+        int next = levelOrder.indexOf(levelId) + 1;
+        return next > 0 && next < levelOrder.size() ? levelOrder.get(next) : null;
     }
 
     /** İlk bölüm hep açıktır; diğerleri bir önceki bölüm bitince açılır. */
@@ -80,7 +89,21 @@ public class CampaignManager {
         }
         String problem = findProblem(levelId, level);
         if (problem != null) throw new GdxRuntimeException("Bölüm hatalı: " + file + ": " + problem);
+        problem = findMapProblem(level);
+        if (problem != null) throw new GdxRuntimeException("Harita hatalı: " + level.mapFile + " (" + levelId + "): " + problem);
         return level;
+    }
+
+    private static String findMapProblem(LevelConfig level) {
+        TiledMap map = null;
+        try {
+            map = new TmxMapLoader().load(level.mapFile);
+            return LevelObjects.findProblem(level, map);
+        } catch (RuntimeException e) {
+            return e.getMessage();
+        } finally {
+            if (map != null) map.dispose();
+        }
     }
 
     /** JSON'da eksik alanlar sessizce boş kalır; oyunun ortasında çökmek yerine burada yakalanır. */
@@ -92,7 +115,7 @@ public class CampaignManager {
             return "harita yok: " + level.mapFile;
         }
         if (level.objectiveType == null) return "objectiveType eksik";
-        if (level.objectiveValue <= 0) return "objectiveValue 0'dan büyük olmalı";
+        if (level.objectiveValue <= 0 && level.objectiveType != LevelConfig.ObjectiveType.REACH_EXIT) return "objectiveValue 0'dan büyük olmalı";
         if (level.waves == null || level.waves.isEmpty()) return "en az bir dalga gerekli";
         for (int i = 0; i < level.waves.size; i++) {
             WaveConfig wave = level.waves.get(i);

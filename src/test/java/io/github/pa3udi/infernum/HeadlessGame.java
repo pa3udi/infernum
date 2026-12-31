@@ -8,6 +8,7 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Files;
+import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Preferences;
 import com.badlogic.gdx.controllers.AbstractControllerManager;
 import com.badlogic.gdx.controllers.ControllerListener;
 import com.badlogic.gdx.controllers.Controllers;
@@ -65,8 +66,13 @@ class HeadlessGame extends Jgame {
 
     HeadlessGame(String difficulty) {
         GdxNativesLoader.load();
-        Gdx.app = fake(Application.class, (p, m, a) ->
-                m.getName().equals("getType") ? Application.ApplicationType.Desktop : null);
+        Lwjgl3Preferences progress = new Lwjgl3Preferences(tempFile("progress"));
+        Gdx.app = fake(Application.class, (p, m, a) -> switch (m.getName()) {
+            case "getType" -> Application.ApplicationType.Desktop;
+            case "getPreferences" -> progress;
+            default -> null;
+        });
+        setStatic(CampaignManager.class, "instance", null); // önceki testin ilerlemesini at
         Gdx.gl = Gdx.gl20 = fake(GL20.class, this::gl);
         Gdx.gl30 = null;
         Gdx.graphics = fake(Graphics.class, (p, m, a) -> switch (m.getName()) {
@@ -178,22 +184,31 @@ class HeadlessGame extends Jgame {
                 }));
             }
         };
+        setStatic(Assets.class, "manager", manager);
+    }
+
+    private static void setStatic(Class<?> type, String field, Object value) {
         try {
-            Field f = Assets.class.getDeclaredField("manager");
+            Field f = type.getDeclaredField(field);
             f.setAccessible(true);
-            f.set(null, manager);
+            f.set(null, value);
         } catch (ReflectiveOperationException e) {
             throw new AssertionError(e);
         }
     }
 
     private static FileHandle writeConfig(String difficulty) {
+        FileHandle handle = tempFile("config");
+        handle.writeString("{\"difficulty\":\"" + difficulty + "\"}", false, "UTF-8");
+        return handle;
+    }
+
+    private static FileHandle tempFile(String name) {
         try {
-            File file = File.createTempFile("infernum-test", ".json");
+            File file = File.createTempFile("infernum-" + name, null);
+            file.delete(); // boş dosya geçerli bir kayıt değil
             file.deleteOnExit();
-            FileHandle handle = new FileHandle(file);
-            handle.writeString("{\"difficulty\":\"" + difficulty + "\"}", false, "UTF-8");
-            return handle;
+            return new FileHandle(file);
         } catch (IOException e) {
             throw new AssertionError(e);
         }

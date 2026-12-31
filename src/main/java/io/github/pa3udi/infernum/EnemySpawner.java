@@ -1,7 +1,9 @@
 package io.github.pa3udi.infernum;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
+import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.utils.Array;
 
 import java.util.Random;
 
@@ -12,6 +14,8 @@ import java.util.Random;
 public class EnemySpawner {
 
     public enum EnemyType { ENEMY, ENEMY2, ENEMY3 }
+
+    private static final float ENEMY_SIZE = 64f;
 
     private final EntityManager entityManager;
     private final Texture enemyTex;
@@ -45,6 +49,19 @@ public class EnemySpawner {
     /** Verilen tipten, her biri ayrı bir rastgele kenar noktasında count adet düşman. */
     public void spawn(EnemyType type, int count) {
         for (int i = 0; i < count; i++) add(type, randomEdgePosition());
+    }
+
+    /** Düşmanları verilen alanlardan rastgele birinin içinde çıkarır; alan yoksa harita kenarında. */
+    public void spawn(EnemyType type, int count, Array<Rectangle> areas) {
+        if (areas.isEmpty()) {
+            spawn(type, count);
+            return;
+        }
+        for (int i = 0; i < count; i++) {
+            Rectangle area = areas.get(rnd.nextInt(areas.size));
+            add(type, new Vector2(area.x + rnd.nextFloat() * area.width  - ENEMY_SIZE / 2f,
+                                  area.y + rnd.nextFloat() * area.height - ENEMY_SIZE / 2f));
+        }
     }
 
     private Vector2 randomEdgePosition() {
