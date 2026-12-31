@@ -230,7 +230,7 @@ public class DeathScreen implements Screen {
                 case 0:
                     // respawn
                     dispose();
-                    game.setScreen(new GameScreen(game));
+                    game.setScreen(new SurvivalGameScreen(game));
                     break;
                 case 1:
                     // main menu
@@ -265,7 +265,7 @@ public class DeathScreen implements Screen {
 
     @Override
     public void dispose() {
-        GameScreen.setScore(0);
+        AbstractGameScreen.setScore(0);
         batch.dispose();
         shapeRenderer.dispose();
     }

@@ -81,7 +81,7 @@ public class MainMenuScreen implements Screen {
         camera.position.set(VIRTUAL_WIDTH / 2, VIRTUAL_HEIGHT / 2, 0);
         camera.update();
 
-        this.MasterSound = GameScreen.getMasterSound();
+        this.MasterSound = AbstractGameScreen.getMasterSound();
         initParticles();
         loadAssets();
 

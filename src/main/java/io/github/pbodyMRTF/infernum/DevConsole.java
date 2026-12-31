@@ -353,7 +353,7 @@ public class DevConsole {
                     try {
                         float sound = Float.parseFloat(parts[1]);
                         history.add("Sound changed to " + sound);
-                        GameScreen.setMasterSound(sound);
+                        AbstractGameScreen.setMasterSound(sound);
                     } catch (NumberFormatException e) {
                         history.add("Invalid number: " + parts[1]);
                     }

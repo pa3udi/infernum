@@ -34,7 +34,7 @@ public class ShootingHandler {
 
 
 
-        this.MasterSound  = GameScreen.getMasterSound();
+        this.MasterSound  = AbstractGameScreen.getMasterSound();
     }
 
     public void handle(boolean shootCooldownRunning, int currentTick) {

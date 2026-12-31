@@ -9,8 +9,11 @@ public class SurvivalGameScreen extends AbstractGameScreen {
 
     private SpawnManager spawnManager;
 
+    // DİKKAT: Bu alanlara başlangıç değeri verme! Değerleri super() içinden çağrılan
+    // applyDifficultySettings() atıyor; alan başlatıcıları super()'den SONRA çalıştığı
+    // için zorluğa göre seçilen değeri ezer.
     private float baseSpawnInterval;
-    private float minSpawnInterval = 0.75f;
+    private float minSpawnInterval;
 
     public SurvivalGameScreen(final Jgame game) {
         super(game);

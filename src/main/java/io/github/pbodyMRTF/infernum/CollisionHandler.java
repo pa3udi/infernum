@@ -42,7 +42,7 @@ public class CollisionHandler {
         this.listener      = listener;
 
 
-        this.MasterSound   = GameScreen.getMasterSound();
+        this.MasterSound   = AbstractGameScreen.getMasterSound();
     }
 
 

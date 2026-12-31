@@ -62,6 +62,14 @@ dependencies {
 
     // Server
     serverRuntime "com.esotericsoftware:kryonet:2.22.0-RC1"
+
+    // Tests
+    testImplementation "org.junit.jupiter:junit-jupiter:5.11.4"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+}
+
+tasks.named("test") {
+    useJUnitPlatform()
 }
 
 // ============================================================
