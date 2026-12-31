@@ -4,6 +4,10 @@ import com.badlogic.gdx.utils.Array;
 public class GameTickManager {
     private static final float TICK_RATE = 1f / 20f; // 20 TPS (Tick Per Second)
 
+    public static int toTicks(float seconds) {
+        return Math.round(seconds / TICK_RATE);
+    }
+
     private float tickTimer = 0;
     private int currentTick = 0;
     private Array<TickListener> listeners = new Array<>();
