@@ -39,7 +39,8 @@ public class ConfigManager {
             return config;
         } catch (Exception e) {
             System.err.println("Error loading config: " + e.getMessage());
-            return new GameConfig(); // Hata durumunda varsayılan config döndür
+            config = new GameConfig(); // Hata durumunda varsayılan config döndür
+            return config;
         }
     }
 

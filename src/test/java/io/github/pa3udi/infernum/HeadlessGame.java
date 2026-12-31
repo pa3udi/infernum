@@ -90,6 +90,8 @@ class HeadlessGame extends Jgame {
         Gdx.files = fake(Files.class, (p, m, a) ->
                 a != null && "config.json".equals(a[0]) ? config : m.invoke(real, a));
 
+        ConfigManager.loadConfig(); // önceki testten kalan ayarları at
+
         Controllers.preferredManager = NoControllers.class.getName();
         installAssets();
         font = new BitmapFont();

@@ -7,6 +7,6 @@ public class LocalizedText {
 
     /** Ayarlarda seçili dildeki metin; kural Jgame.loadBundle ile aynıdır. */
     public String get() {
-        return "en".equals(GameConfig.language) ? en : tr;
+        return "en".equals(ConfigManager.getConfig().language) ? en : tr;
     }
 }

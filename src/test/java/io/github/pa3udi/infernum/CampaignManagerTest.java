@@ -3,7 +3,6 @@ package io.github.pa3udi.infernum;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Preferences;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.utils.GdxRuntimeException;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -22,16 +21,10 @@ class CampaignManagerTest {
             + "objectiveType:SURVIVE_TIME, objectiveValue:30, waves:[{delaySeconds:1.5, enemyType:ENEMY3, count:4}]}";
 
     @TempDir File dir;
-    private final String language = GameConfig.language;
 
     @BeforeEach
     void start() {
         new HeadlessGame("NORMAL");
-    }
-
-    @AfterEach
-    void restoreLanguage() {
-        GameConfig.language = language;
     }
 
     /** Her çağrı kaydı diskten yeniden okur: oyunu kapatıp açmak gibi. */
@@ -118,9 +111,9 @@ class CampaignManagerTest {
     void dialogueTextFollowsLanguageSetting() {
         DialogueLine line = CampaignManager.readDialogue(
                 file("[{speaker:X, text:{tr:\"Işığı söndür\", en:\"Lights out\"}}]")).first();
-        GameConfig.language = "tr";
+        ConfigManager.getConfig().language = "tr";
         assertEquals("Işığı söndür", line.text.get());
-        GameConfig.language = "en";
+        ConfigManager.getConfig().language = "en";
         assertEquals("Lights out", line.text.get());
     }
 

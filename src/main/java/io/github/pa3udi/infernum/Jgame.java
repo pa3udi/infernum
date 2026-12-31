@@ -32,7 +32,7 @@ public class Jgame extends Game {
             "aâbcçdefgğhıiîjklmnoöpqrsştuüûvwxyz" +
                     "AÂBCÇDEFGĞHIİÎJKLMNOÖPQRSŞTUÜÛVWXYZ" +
                     "0123456789" +
-                    ".,:;!?()[]{}+-*/'\" #<>|=";
+                    ".,:;!?()[]{}+-*/'\" #<>|=%—→·";
 
     public I18NBundle bundle;
 
@@ -50,7 +50,7 @@ public class Jgame extends Game {
         GameConfig cfg = ConfigManager.loadConfig();
         Locale locale = "en".equals(cfg.language)
                 ? new Locale("en")
-                : new Locale("tr", "TR");
+                : Locale.ROOT; // strings.properties Türkçedir; "tr" istenirse İngilizce sistemde strings_en seçilir
         bundle = I18NBundle.createBundle(
                 Gdx.files.internal("i18n/strings"), locale, "UTF-8");
     }

@@ -163,7 +163,7 @@ public class MainMenuScreen implements Screen {
     private void drawMenuItem(String label, float y, int index) {
         if (selectedOption == index) {
             fontMenu.setColor(1, 1, 0, menuAlpha * selectionBlink);
-            if (GameConfig.language.equals("en")){
+            if ("en".equals(ConfigManager.getConfig().language)){
                 fontMenu.draw(batch, "<-", menuStartX + 175f, y);
             } else {
                 fontMenu.draw(batch, "<-", menuStartX + 225f, y);

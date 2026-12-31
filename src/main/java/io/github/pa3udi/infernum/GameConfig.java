@@ -4,7 +4,7 @@ public class GameConfig {
     public String difficulty = "NORMAL";// Varsayılan değer
     public String Screen = "FULLSCREEN";
 
-    public static String language = "en";
+    public String language = "en";
     // Parametresiz constructor
     public GameConfig() {
     }

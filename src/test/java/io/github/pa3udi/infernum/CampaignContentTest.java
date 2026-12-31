@@ -82,7 +82,7 @@ class CampaignContentTest {
         font.dispose();
     }
 
-    private static void assertDrawable(FreeTypeFontGenerator font, String where, String text) {
+    static void assertDrawable(FreeTypeFontGenerator font, String where, String text) {
         for (char c : text.toCharArray()) {
             if (c == '\n') continue;
             assertTrue(Jgame.TURKISH_CHARS.indexOf(c) >= 0, where + ": Jgame.TURKISH_CHARS içinde yok: " + c);
