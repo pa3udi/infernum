@@ -92,7 +92,7 @@ public class CampaignGameScreen extends AbstractGameScreen {
             Weapons.WeaponType weapon = LevelObjects.weapon(name);
             if (weapon != null) {
                 player.pickUpWeapon(weapon);
-                popSound.play(getMasterSound());
+                SoundVariation.play(popSound, getMasterSound());
             }
         }
     }

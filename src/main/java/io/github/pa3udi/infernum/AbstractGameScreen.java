@@ -247,7 +247,7 @@ public abstract class AbstractGameScreen implements Screen {
 
     protected int getBayonetKills() {
         int killed = 0;
-        sliceSound.play(1.2f * MasterSound);
+        SoundVariation.play(sliceSound, 1.2f * MasterSound);
         showBayonetAnim = true;
         bayonetAnimTime = 0f;
         bayonetCooldown.start(tickManager.getCurrentTick());
@@ -255,7 +255,7 @@ public abstract class AbstractGameScreen implements Screen {
             if (!e.isDead() && isInBayonetRange(e.getX(), e.getY())) {
                 e.setDead(true);
                 createBloodEffect(e.getX(), e.getY());
-                popSound.play(1f * MasterSound);
+                SoundVariation.play(popSound, 1f * MasterSound);
                 onEnemyKilled(e);
                 killed++;
             }
@@ -384,7 +384,7 @@ public abstract class AbstractGameScreen implements Screen {
         for (int i = 0; i < 50; i++) bloods.add(new BloodParticle(player.x + 32, player.y + 32, bloodTex));
 
         player.damage(1);
-        woodSound.play(0.9f * MasterSound);
+        SoundVariation.play(woodSound, 0.9f * MasterSound);
         hitCooldown.start(tickManager.getCurrentTick());
 
         if (player.dead && !deathTimerStarted) {
@@ -445,7 +445,7 @@ public abstract class AbstractGameScreen implements Screen {
                     public void onEnemyKilled(Entity e) {
                         createBloodEffect(e.getX(), e.getY());
                         if (e instanceof Enemy2) createTozEffect(e.getX(), e.getY());
-                        popSound.play(0.7f * MasterSound);
+                        SoundVariation.play(popSound, 0.7f * MasterSound);
                         AbstractGameScreen.this.onEnemyKilled(e);
                     }
                     @Override

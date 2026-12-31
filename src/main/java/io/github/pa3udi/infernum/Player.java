@@ -118,11 +118,11 @@ public class Player {
                         int healsGiven = 0;
                         if (hp < MAX_HP) { regenHearts[hp] = true; hp++; healsGiven++; }
                         if (hp < MAX_HP) { regenHearts[hp] = true; hp++; healsGiven++; }
-                        if (healsGiven > 0) Assets.getSound(Assets.Sounds.POP).play(1.0f);
+                        if (healsGiven > 0) SoundVariation.play(Assets.getSound(Assets.Sounds.POP), 1.0f);
                     } else if (killedCount == 2 && hp < MAX_HP) {
                         regenHearts[hp] = true;
                         hp++;
-                        Assets.getSound(Assets.Sounds.POP).play(1.0f);
+                        SoundVariation.play(Assets.getSound(Assets.Sounds.POP), 1.0f);
                     }
                 }
             }
