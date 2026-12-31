@@ -4,7 +4,7 @@ import com.esotericsoftware.kryonet.Client;
 import com.esotericsoftware.kryonet.Connection;
 import com.esotericsoftware.kryonet.Listener;
 import io.github.pa3udi.infernum.shared.*;
-import io.github.pbodyMRTF.infernum.shared.*;
+import io.github.pa3udi.infernum.shared.*;
 
 import java.io.IOException;
 import java.util.concurrent.atomic.AtomicReference;

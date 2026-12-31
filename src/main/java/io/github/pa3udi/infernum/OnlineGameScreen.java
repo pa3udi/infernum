@@ -22,7 +22,7 @@ import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.GdxRuntimeException;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import io.github.pa3udi.infernum.shared.*;
-import io.github.pbodyMRTF.infernum.shared.*;
+import io.github.pa3udi.infernum.shared.*;
 import com.badlogic.gdx.physics.box2d.Body;
 import com.badlogic.gdx.physics.box2d.BodyDef;
 import com.badlogic.gdx.physics.box2d.FixtureDef;
@@ -101,7 +101,7 @@ public class OnlineGameScreen implements Screen {
     private static final float TRIGGER_DEADZONE = 0.5f;
     private boolean prevTriggerFired = false;
 
-    // --- Game state (io.github.pbodyMRTF.infernum.server'dan gelir) ---
+    // --- Game state (io.github.pa3udi.infernum.server'dan gelir) ---
     private GameState currentState = null;
 
     // --- Görsel interpolasyon için son pozisyonlar ---
