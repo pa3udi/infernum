@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Guidance for working in this repository. Player-facing information (features, controls, screenshots) is in [README.md](README.md); where the two disagree, see [README mismatches](#readme-mismatches).
+Guidance for working in this repository. Player-facing information (features, controls, screenshots) is in [README.md](README.md). It has an English and a Turkish half; update both together.
 
 ## Project overview
 
@@ -174,13 +174,3 @@ Do not change these casually:
 - There are two near-identical `NetworkClient` classes; only the root-package one is used.
 - `MessageType` and `GameControlMessage` are registered but never sent. Removing them would shift Kryo ids.
 - `SettingsScreen`, `AboutScreen` and `OnlineLobbyScreen` are not disposed when left.
-
-### README mismatches
-
-The code is right in each case:
-
-- README says Java 17+; the client needs a newer launcher (see [Build and run](#build-and-run)).
-- The jar name `benim-oyunum-1.0-dist.jar` is outdated.
-- Pistol damage against Type 2 is listed as 14; it is 9.
-- Campaign, online play and the server are not described.
-- Gamepad weapon switching is listed as unavailable; X, Y and B select weapons 1, 2 and 3. B therefore does not pause during a run; only ESC does.
