@@ -10,7 +10,7 @@ public class SurvivalGameScreen extends AbstractGameScreen {
     private SpawnManager spawnManager;
 
     private float baseSpawnInterval;
-    private float minSpawnInterval = 0.01f;
+    private float minSpawnInterval = 0.75f;
 
     public SurvivalGameScreen(final Jgame game) {
         super(game);
@@ -39,7 +39,7 @@ public class SurvivalGameScreen extends AbstractGameScreen {
         } else if ("Ben Erlik Han'ım".equals(difficulty)) {
             baseSpawnInterval = 0.5f;
             minSpawnInterval  = 0f;
-        } else {
+        } else { // Normal
             baseSpawnInterval = 1.2f;
             minSpawnInterval  = 0.75f;
         }

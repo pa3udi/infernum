@@ -142,7 +142,7 @@ public class DeathScreen implements Screen {
         fontScore.setColor(0.9f, 0.9f, 0.9f, fadeAlpha * 0.85f);
         String scoreText = game.bundle.format("death.score");
         layout.setText(fontScore, scoreText);
-        fontScore.draw(batch, scoreText + +  GameScreen.getScore(), cx - layout.width / 2f, cy + 30f);
+        fontScore.draw(batch, scoreText + +  finalScore, cx - layout.width / 2f, cy + 30f);
         fontScore.setColor(1f, 1f, 1f, 1f);
 
         // Seçenekler (PauseScreen'deki drawOption kalıbı)
