@@ -28,7 +28,7 @@ class SpawnManagerTest {
         ticks.addListener(tick -> spawner.handleEnemySpawn(tick, score, ticks));
     }
 
-    /** Aralıklar GameScreen'deki zorluk değerleridir: Normal, ZOR, Ben Erlik Han'ım. */
+    /** Aralıklar SurvivalGameScreen'deki zorluk değerleridir: Normal, ZOR, Ben Erlik Han'ım. */
     @ParameterizedTest(name = "base={0} min={1} score={2} -> {3} tick")
     @CsvSource({
             "1.2,  0.75, 0,   24",

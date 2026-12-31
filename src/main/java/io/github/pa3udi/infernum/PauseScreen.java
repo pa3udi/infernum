@@ -53,7 +53,7 @@ public class PauseScreen implements Screen {
     private static final float PANEL_H = 240f;
 
     /**
-     * @param frozenFrame  GameScreen render'ından alınan screenshot texture'ı.
+     * @param frozenFrame  Oyun ekranının render'ından alınan screenshot texture'ı.
      *                     null geçilirse blur arka plan olmadan düz karartma kullanılır.
      */
     public PauseScreen(Jgame game, Screen gameScreen, Texture frozenFrame) {

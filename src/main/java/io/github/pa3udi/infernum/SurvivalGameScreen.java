@@ -1,7 +1,7 @@
 package io.github.pa3udi.infernum;
 
 /**
- * Eski GameScreen'in davranışının birebir aynısı: skor arttıkça SpawnManager
+ * Sonsuz oyun modu: skor arttıkça SpawnManager daha sık
  * düşman spawn ediyor, oyuncu ölünce DeathScreen'e gidiliyor.
  * Ana menüden "Hızlı Oyun / Survival" seçildiğinde bu ekran açılmalı.
  */
