@@ -16,6 +16,8 @@ import java.util.Set;
 
 public class Player {
     private Weapons currentWeapon;
+    /** Pusuda ateşli silah kullanılamaz; eldeki silah unutulmaz. */
+    private boolean gunsLowered = false;
     private boolean weaponJustChanged = false;
     /** Oyuncunun kullanabildiği silahlar; varsayılan olarak hepsi. */
     private final Set<Weapons.WeaponType> ownedWeapons = EnumSet.allOf(Weapons.WeaponType.class);
@@ -105,11 +107,28 @@ public class Player {
         if (gamepadJustPressed(c, GAMEPAD_BUTTON_Y, prevButtonY)) selectWeapon(Weapons.WeaponType.SHOTGUN);
         if (gamepadJustPressed(c, GAMEPAD_BUTTON_B, prevButtonB)) selectWeapon(Weapons.WeaponType.SMG);
 
-        boolean bayonetTriggered =
-                Gdx.input.isButtonJustPressed(Input.Buttons.RIGHT) ||
-                        gamepadJustPressed(c, GAMEPAD_BUTTON_RIGHT_BUMPER, prevRightBumper);
+        if (isBayonetJustPressed()) useBayonet();
 
-        if (bayonetTriggered && hasWeapon(Weapons.WeaponType.BAYONET)) {
+        if (c != null) {
+            prevButtonX     = c.getButton(GAMEPAD_BUTTON_X);
+            prevButtonY     = c.getButton(GAMEPAD_BUTTON_Y);
+            prevButtonB     = c.getButton(GAMEPAD_BUTTON_B);
+        } else {
+            prevButtonX = prevButtonY = prevButtonB = false;
+        }
+    }
+
+    /** Karede en fazla bir kez çağrılmalı: gamepad'in önceki durumunu da günceller. */
+    boolean isBayonetJustPressed() {
+        Controller c = getGamepad();
+        boolean pressed = Gdx.input.isButtonJustPressed(Input.Buttons.RIGHT)
+                || gamepadJustPressed(c, GAMEPAD_BUTTON_RIGHT_BUMPER, prevRightBumper);
+        prevRightBumper = c != null && c.getButton(GAMEPAD_BUTTON_RIGHT_BUMPER);
+        return pressed;
+    }
+
+    void useBayonet() {
+        if (hasWeapon(Weapons.WeaponType.BAYONET)) {
             if (bayonetCooldown != null && !bayonetCooldown.isRunning()) {
                 if (bayonetCallback != null) {
                     int killedCount = bayonetCallback.onBayonetUse();
@@ -126,15 +145,6 @@ public class Player {
                     }
                 }
             }
-        }
-
-        if (c != null) {
-            prevRightBumper = c.getButton(GAMEPAD_BUTTON_RIGHT_BUMPER);
-            prevButtonX     = c.getButton(GAMEPAD_BUTTON_X);
-            prevButtonY     = c.getButton(GAMEPAD_BUTTON_Y);
-            prevButtonB     = c.getButton(GAMEPAD_BUTTON_B);
-        } else {
-            prevRightBumper = prevButtonX = prevButtonY = prevButtonB = false;
         }
     }
 
@@ -241,7 +251,7 @@ public class Player {
     }
 
     public void drawGun(SpriteBatch batch, OrthographicCamera camera) {
-        if (dead || currentWeapon == null) return;
+        if (dead || getWeapon() == null) return;
 
         float angle = getAngleToMouse(camera);
         float scale = currentWeapon.getGunScale();
@@ -321,7 +331,9 @@ public class Player {
     }
 
     public boolean isDead()          { return dead; }
-    public Weapons getWeapon()       { return currentWeapon; }
+    /** Eldeki ateşli silah; silahsızken ya da silahlar indirilmişken null. */
+    public Weapons getWeapon()       { return gunsLowered ? null : currentWeapon; }
+    void setGunsLowered(boolean lowered) { gunsLowered = lowered; }
     public int getHp()               { return hp; }
     public int getMaxHp()            { return MAX_HP; }
     public Texture getTexture()      { return texture; }

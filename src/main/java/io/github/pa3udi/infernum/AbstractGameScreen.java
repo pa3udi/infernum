@@ -15,7 +15,10 @@ import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
 import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
+import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.physics.box2d.Body;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.GdxRuntimeException;
 import com.badlogic.gdx.utils.Json;
@@ -322,6 +325,11 @@ public abstract class AbstractGameScreen implements Screen {
             return;
         }
 
+        if (holdWorld()) {
+            renderGame();
+            return;
+        }
+
         player.update(delta, wallLayer, lowObstacleLayer);
         float aimAngle = player.getAngleToMouse(camera);
         lighting.updateConeLight(player.getCenterX(), player.getCenterY(), aimAngle);
@@ -506,6 +514,29 @@ public abstract class AbstractGameScreen implements Screen {
                 shader1, mapShader, whiteShader, groundLayer, entityManager,
                 bloodTex, tozTex, bayonetTex, hud, damageFlashManager, lighting,
                 this::drawGroundObjects);
+    }
+
+    /**
+     * Her karede, dünya ilerlemeden önce çağrılır. true dönerse oyuncu, düşmanlar ve mermiler
+     * bu karede yerinde kalır; tick'ler ve çizim devam eder.
+     */
+    protected boolean holdWorld() {
+        return false;
+    }
+
+    /** Alanın altındaki duvarları kaldırır: oyuncu, mermi ve ışık artık geçebilir. */
+    protected final void removeWalls(Rectangle area) {
+        float tileW = wallLayer.getTileWidth()  * 3f;
+        float tileH = wallLayer.getTileHeight() * 3f;
+        for (int x = MathUtils.floor(area.x / tileW); x < MathUtils.ceil((area.x + area.width) / tileW); x++) {
+            for (int y = MathUtils.floor(area.y / tileH); y < MathUtils.ceil((area.y + area.height) / tileH); y++) {
+                wallLayer.setCell(x, y, null);
+            }
+        }
+        Array<Body> bodies = new Array<>();
+        lighting.getWorld().getBodies(bodies);
+        for (Body body : bodies) lighting.getWorld().destroyBody(body);
+        WallBodyBuilder.build(lighting.getWorld(), wallLayer);
     }
 
     /** groundLayer/wallLayer hazır olduktan hemen sonra çağrılır (ground layer'a ihtiyaç duyan spawn kodu). */

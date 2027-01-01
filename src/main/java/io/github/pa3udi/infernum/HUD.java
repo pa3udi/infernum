@@ -85,6 +85,8 @@ public class HUD {
         float hotbarX      = UI_WIDTH + (hotbarWidth / 2);
         float hotbarY      = (UI_HEIGHT / 2) - (hotbarHeight / 2);
 
+        if (player != null && player.getWeapon() == null) return;
+
         Texture current = hotbar1;
         if (player != null && player.getWeapon() != null) {
             current = switch (player.getWeapon().getType()) {
