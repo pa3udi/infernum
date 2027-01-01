@@ -26,7 +26,7 @@ public class SurvivalGameScreen extends AbstractGameScreen {
             minSpawnInterval  = 0.75f;
         }
 
-        spawnManager = new SpawnManager(entityManager, enemyTex, enemy2Tex, enemy3Tex, enemy4Tex,
+        spawnManager = new SpawnManager(entityManager, enemyTex, enemy2Tex, enemy3Tex, enemy4Tex, enemy5Tex,
                 game.rnd, baseSpawnInterval, minSpawnInterval);
     }
 

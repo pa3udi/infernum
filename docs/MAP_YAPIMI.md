@@ -159,7 +159,7 @@ Okunuşu: oyuncu silahsız başlar. Pompalıyı aldıktan 1 saniye sonra 2 düş
 
 | Alan | Zorunlu | Açıklama |
 |---|---|---|
-| `enemyType` | evet | `ENEMY`, `ENEMY2`, `ENEMY3`, `ENEMY4` |
+| `enemyType` | evet | `ENEMY`, `ENEMY2`, `ENEMY3`, `ENEMY4`, `ENEMY5` |
 | `count` | evet | Düşman sayısı |
 | `delaySeconds` | hayır | Bir önceki dalga **çıktıktan** kaç saniye sonra geleceği |
 | `trigger` | hayır | Bu objeye dokunulmadan dalga gelmez; `delaySeconds` dokunulunca başlar |
@@ -173,6 +173,7 @@ Okunuşu: oyuncu silahsız başlar. Pompalıyı aldıktan 1 saniye sonra 2 düş
 | `ENEMY2` | Zırhlı Robot | `SHOTGUN` |
 | `ENEMY3` | Uyuşturucu Bağımlısı | `PISTOL` |
 | `ENEMY4` | (henüz yok) | Hiçbiri; hepsinden orta hasar alır, bıçakla 2 vuruşta ölür |
+| `ENEMY5` | (henüz yok) | Hepsi; her silahla tek vuruşta ölür |
 
 **Dalgalar sırayla gelir:** 2. dalga gelmeden 3. dalga gelemez. Ama yeni dalga öncekinin **ölmesini beklemez**, sadece süreye ve `trigger`'a bakar. Oyuncu bir `trigger` alanına sırası gelmeden girdiyse oyun bunu hatırlar; sıra o dalgaya gelince tekrar girmesi gerekmez.
 

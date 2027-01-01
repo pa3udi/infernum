@@ -76,6 +76,7 @@ public abstract class AbstractGameScreen implements Screen {
     protected Texture enemy2Tex;
     protected Texture enemy3Tex;
     protected Texture enemy4Tex;
+    protected Texture enemy5Tex;
     protected Texture bloodTex;
     protected Texture tozTex;
     protected Texture heartTex;
@@ -217,6 +218,7 @@ public abstract class AbstractGameScreen implements Screen {
         enemy2Tex     = Assets.getTexture(Assets.Textures.ENEMY2);
         enemy3Tex     = Assets.getTexture(Assets.Textures.ENEMY3);
         enemy4Tex     = Assets.getTexture(Assets.Textures.ENEMY4);
+        enemy5Tex     = Assets.getTexture(Assets.Textures.ENEMY5);
         bloodTex      = Assets.getTexture(Assets.Textures.BLOOD);
         tozTex        = Assets.getTexture(Assets.Textures.TOZ);
         heartTex      = Assets.getTexture(Assets.Textures.HEART);

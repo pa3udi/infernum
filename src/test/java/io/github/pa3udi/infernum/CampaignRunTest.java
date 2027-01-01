@@ -11,6 +11,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.EnumSource;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -494,6 +495,35 @@ class CampaignRunTest {
         player().useBayonet();
         assertFalse(enemy.isDead());
         ticks(200); // bıçağın bekleme süresi
+        player().useBayonet();
+        assertTrue(enemy.isDead());
+    }
+
+    private Entity meetEnemy5() {
+        play(level(LevelConfig.ObjectiveType.KILL_COUNT, 2,
+                wave(0, EnemySpawner.EnemyType.ENEMY5, 1), wave(999, EnemySpawner.EnemyType.ENEMY, 1)));
+        ticks(1);
+        Enemy5 enemy = (Enemy5) enemies().first();
+        enemy.x = player().x + 100;
+        enemy.y = player().y;
+        enemy.speed = 0;
+        return enemy;
+    }
+
+    @ParameterizedTest
+    @EnumSource(Bullet.BulletType.class)
+    @SuppressWarnings("unchecked")
+    void enemy5DiesFromOneBulletOfAnyGun(Bullet.BulletType type) {
+        Entity enemy = meetEnemy5();
+        ((Array<Bullet>) HeadlessGame.get(screen, "bullets"))
+                .add(new Bullet(enemy.getX() + 32, enemy.getY() + 32, 0, type));
+        game.frame();
+        assertTrue(enemy.isDead());
+    }
+
+    @Test
+    void enemy5DiesFromOneKnifeHit() {
+        Entity enemy = meetEnemy5();
         player().useBayonet();
         assertTrue(enemy.isDead());
     }
