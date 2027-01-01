@@ -15,7 +15,10 @@ import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
 import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
+import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.physics.box2d.Body;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.GdxRuntimeException;
 import com.badlogic.gdx.utils.Json;
@@ -72,6 +75,7 @@ public abstract class AbstractGameScreen implements Screen {
     protected Texture enemyTex;
     protected Texture enemy2Tex;
     protected Texture enemy3Tex;
+    protected Texture enemy4Tex;
     protected Texture bloodTex;
     protected Texture tozTex;
     protected Texture heartTex;
@@ -212,6 +216,7 @@ public abstract class AbstractGameScreen implements Screen {
         enemyTex      = Assets.getTexture(Assets.Textures.ENEMY);
         enemy2Tex     = Assets.getTexture(Assets.Textures.ENEMY2);
         enemy3Tex     = Assets.getTexture(Assets.Textures.ENEMY3);
+        enemy4Tex     = Assets.getTexture(Assets.Textures.ENEMY4);
         bloodTex      = Assets.getTexture(Assets.Textures.BLOOD);
         tozTex        = Assets.getTexture(Assets.Textures.TOZ);
         heartTex      = Assets.getTexture(Assets.Textures.HEART);
@@ -253,6 +258,11 @@ public abstract class AbstractGameScreen implements Screen {
         bayonetCooldown.start(tickManager.getCurrentTick());
         for (Entity e : entityManager.getAll()) {
             if (!e.isDead() && isInBayonetRange(e.getX(), e.getY())) {
+                e.setHp(e.getHp() - e.getBayonetDamage());
+                if (e.getHp() > 0) {
+                    damageFlashManager.triggerEnemyFlash(e, tickManager.getCurrentTick());
+                    continue;
+                }
                 e.setDead(true);
                 createBloodEffect(e.getX(), e.getY());
                 SoundVariation.play(popSound, 1f * MasterSound);
@@ -319,6 +329,11 @@ public abstract class AbstractGameScreen implements Screen {
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
             Texture snapshot = takeScreenshot();
             game.setScreen(new PauseScreen(game, this, snapshot));
+            return;
+        }
+
+        if (holdWorld()) {
+            renderGame();
             return;
         }
 
@@ -506,6 +521,29 @@ public abstract class AbstractGameScreen implements Screen {
                 shader1, mapShader, whiteShader, groundLayer, entityManager,
                 bloodTex, tozTex, bayonetTex, hud, damageFlashManager, lighting,
                 this::drawGroundObjects);
+    }
+
+    /**
+     * Her karede, dünya ilerlemeden önce çağrılır. true dönerse oyuncu, düşmanlar ve mermiler
+     * bu karede yerinde kalır; tick'ler ve çizim devam eder.
+     */
+    protected boolean holdWorld() {
+        return false;
+    }
+
+    /** Alanın altındaki duvarları kaldırır: oyuncu, mermi ve ışık artık geçebilir. */
+    protected final void removeWalls(Rectangle area) {
+        float tileW = wallLayer.getTileWidth()  * 3f;
+        float tileH = wallLayer.getTileHeight() * 3f;
+        for (int x = MathUtils.floor(area.x / tileW); x < MathUtils.ceil((area.x + area.width) / tileW); x++) {
+            for (int y = MathUtils.floor(area.y / tileH); y < MathUtils.ceil((area.y + area.height) / tileH); y++) {
+                wallLayer.setCell(x, y, null);
+            }
+        }
+        Array<Body> bodies = new Array<>();
+        lighting.getWorld().getBodies(bodies);
+        for (Body body : bodies) lighting.getWorld().destroyBody(body);
+        WallBodyBuilder.build(lighting.getWorld(), wallLayer);
     }
 
     /** groundLayer/wallLayer hazır olduktan hemen sonra çağrılır (ground layer'a ihtiyaç duyan spawn kodu). */

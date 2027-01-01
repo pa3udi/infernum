@@ -2,12 +2,15 @@ package io.github.pa3udi.infernum;
 
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -203,10 +206,111 @@ class CampaignRunTest {
         assertTrue((Boolean) HeadlessGame.get(screen, "showBayonetAnim"));
     }
 
+    private void playLevel2() {
+        play(CampaignManager.getInstance().loadLevel("level2"));
+    }
+
+    private boolean timeStopped() {
+        return (Integer) HeadlessGame.get(screen, "quickTimeLeft") > 0;
+    }
+
+    /** Birinci odayı temizler, bıçağı alır ve pusunun ortasında zaman durana kadar bekler. */
+    private void enterAmbush() {
+        for (int i = 0; i < 20 * 6; i++) {
+            kill(enemies().size);
+            game.frame(TICK);
+        }
+        moveTo("bayonet");
+        ticks(1);
+        moveTo("ambush");
+        for (int i = 0; i < 400 && !timeStopped(); i++) game.frame();
+        assertTrue(timeStopped());
+    }
+
+    @Test
+    void knifeAppearsAfterFirstRoomAndOpensTheGate() {
+        playLevel2();
+        Player player = player();
+        moveTo("bayonet");
+        ticks(1);
+        assertFalse(player.hasWeapon(Weapons.WeaponType.BAYONET));
+
+        TiledMapTileLayer walls = (TiledMapTileLayer) HeadlessGame.get(screen, "wallLayer");
+        moveTo("player");
+        for (int i = 0; i < 20 * 6; i++) {
+            kill(enemies().size);
+            game.frame(TICK);
+        }
+        assertNotNull(walls.getCell(14, 23));
+        moveTo("bayonet");
+        ticks(1);
+        assertTrue(player.hasWeapon(Weapons.WeaponType.BAYONET));
+        for (int x = 13; x <= 16; x++) for (int y = 22; y <= 24; y++) assertNull(walls.getCell(x, y));
+        assertNotNull(walls.getCell(12, 23));
+        assertNotNull(walls.getCell(17, 23));
+
+        // Açılan kapıdan yürüyerek geçilir ve ikinci odada pusu başlar.
+        assertEquals(0, enemies().size);
+        game.keys.add(Input.Keys.W);
+        for (int i = 0; i < 120 && enemies().size < 6; i++) game.frame();
+        game.keys.clear();
+        assertEquals(6, enemies().size);
+        assertNull(player.getWeapon());
+    }
+
+    @Test
+    void ambushStopsTimeAndOnlyTheKnifeEndsIt() {
+        playLevel2();
+        enterAmbush();
+        float x = enemies().first().getX();
+        game.keys.add(Input.Keys.D);
+        float playerX = player().x;
+        game.click(Input.Buttons.LEFT);
+        press(Input.Keys.NUM_1);
+        game.keys.clear();
+        assertEquals(x, enemies().first().getX());
+        assertEquals(playerX, player().x);
+        assertEquals(0, ((Array<?>) HeadlessGame.get(screen, "bullets")).size);
+
+        int before = enemies().size;
+        game.click(Input.Buttons.RIGHT);
+        game.frame();
+        assertFalse(timeStopped());
+        assertTrue(enemies().size < before);
+
+        for (int i = 0; i < 600 && enemies().size > 0; i++) {
+            if (timeStopped()) game.click(Input.Buttons.RIGHT);
+            game.frame();
+        }
+        assertEquals(0, enemies().size);
+        assertEquals(3, player().getHp());
+        ticks(1);
+        assertEquals(Weapons.WeaponType.PISTOL, player().getWeapon().getType());
+        moveTo("exit");
+        ticks(1);
+        assertTrue(CampaignManager.getInstance().isCompleted("level2"));
+    }
+
+    @Test
+    void missingTheQuickTimeCostsOneHeartThenGivesAnotherChance() {
+        playLevel2();
+        enterAmbush();
+        for (int i = 0; i < 120 && timeStopped(); i++) game.frame();
+        assertFalse(timeStopped());
+        assertEquals(2, player().getHp());
+        for (int i = 0; i < 120 && !timeStopped(); i++) game.frame();
+        assertTrue(timeStopped());
+        assertEquals(2, player().getHp());
+
+        // Hiç basılmazsa oyuncu ölür ve oyun takılmaz.
+        for (int i = 0; i < 1200 && game.getScreen() == screen; i++) game.frame();
+        shows(LevelFailedScreen.class);
+    }
+
     @Test
     void finishingLastLevelReturnsToLevelSelect() {
         LevelConfig level = CampaignManager.getInstance().loadLevel("level1");
-        level.id = "level2"; // sıradaki son bölüm
+        level.id = CampaignManager.LEVEL_ORDER.get(CampaignManager.LEVEL_ORDER.size() - 1);
         level.outroDialogueId = null;
         level.waves = new Array<>(new WaveConfig[]{wave(0, EnemySpawner.EnemyType.ENEMY, 1)});
         play(level);
@@ -354,5 +458,43 @@ class CampaignRunTest {
             game.frame();
         }
         assertEquals(before, game.glObjects);
+    }
+
+    /** Oyuncunun yanında duran tek bir ENEMY4; başka dalga gelmez. */
+    private Entity meetEnemy4() {
+        play(level(LevelConfig.ObjectiveType.KILL_COUNT, 2,
+                wave(0, EnemySpawner.EnemyType.ENEMY4, 1), wave(999, EnemySpawner.EnemyType.ENEMY, 1)));
+        ticks(1);
+        Enemy4 enemy = (Enemy4) enemies().first();
+        enemy.x = player().x + 100;
+        enemy.y = player().y;
+        enemy.speed = 0;
+        return enemy;
+    }
+
+    @ParameterizedTest
+    @CsvSource({"AMMO, 6, 2", "AMMO_PISTOL, 1, 5", "AMMO_SMG, 1, 8"})
+    @SuppressWarnings("unchecked")
+    void enemy4SurvivesAFullShotFromEveryGun(Bullet.BulletType type, int bulletsPerShot, int shotsToKill) {
+        Entity enemy = meetEnemy4();
+        Array<Bullet> bullets = (Array<Bullet>) HeadlessGame.get(screen, "bullets");
+        for (int shot = 1; shot <= shotsToKill; shot++) {
+            assertFalse(enemy.isDead(), "atış " + shot);
+            for (int i = 0; i < bulletsPerShot; i++) {
+                bullets.add(new Bullet(enemy.getX() + 32, enemy.getY() + 32, 0, type));
+            }
+            for (int i = 0; i < 10; i++) game.frame(); // delip geçen mermi her karede yeniden vururdu
+        }
+        assertTrue(enemy.isDead());
+    }
+
+    @Test
+    void enemy4NeedsTwoKnifeHits() {
+        Entity enemy = meetEnemy4();
+        player().useBayonet();
+        assertFalse(enemy.isDead());
+        ticks(200); // bıçağın bekleme süresi
+        player().useBayonet();
+        assertTrue(enemy.isDead());
     }
 }

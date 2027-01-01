@@ -21,6 +21,7 @@ public class Assets {
         public static final String ENEMY = "enemy.png";
         public static final String ENEMY2 = "enemy2.png";
         public static final String ENEMY3 = "enemy3.png";
+        public static final String ENEMY4 = "enemy4.png";
         public static final String BLOOD = "particles/blood.png";
         public static final String TOZ = "particles/toz.png";
         public static final String HEART = "kalp.png";
@@ -62,6 +63,7 @@ public class Assets {
         manager.load(Textures.ENEMY, Texture.class);
         manager.load(Textures.ENEMY2, Texture.class);
         manager.load(Textures.ENEMY3, Texture.class);
+        manager.load(Textures.ENEMY4, Texture.class);
         manager.load(Textures.BLOOD, Texture.class);
         manager.load(Textures.TOZ, Texture.class);
         manager.load(Textures.HEART, Texture.class);

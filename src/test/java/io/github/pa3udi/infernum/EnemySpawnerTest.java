@@ -1,6 +1,7 @@
 package io.github.pa3udi.infernum;
 
 import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
@@ -14,10 +15,10 @@ class EnemySpawnerTest {
     private static final float MAP = 50 * 16 * 3f;
 
     @ParameterizedTest
-    @CsvSource({"ENEMY, Enemy", "ENEMY2, Enemy2", "ENEMY3, Enemy3"})
+    @CsvSource({"ENEMY, Enemy", "ENEMY2, Enemy2", "ENEMY3, Enemy3", "ENEMY4, Enemy4"})
     void spawnsRequestedTypeAndCountAtMapEdges(EnemySpawner.EnemyType type, String className) {
         EntityManager entities = new EntityManager();
-        EnemySpawner spawner = new EnemySpawner(entities, null, null, null, new Random(1));
+        EnemySpawner spawner = new EnemySpawner(entities, null, null, null, null, new Random(1));
         spawner.setGroundLayer(new TiledMapTileLayer(50, 50, 16, 16));
 
         spawner.spawn(type, 0);
@@ -32,5 +33,17 @@ class EnemySpawnerTest {
             assertTrue(sideEdge ^ topOrBottom, e.getX() + ", " + e.getY());
             assertTrue(sideEdge ? e.getY() >= 0 && e.getY() <= MAP : e.getX() >= 0 && e.getX() <= MAP);
         }
+    }
+
+    @Test
+    void enemy4IsRareInRandomSpawns() {
+        EntityManager entities = new EntityManager();
+        EnemySpawner spawner = new EnemySpawner(entities, null, null, null, null, new Random(1));
+        spawner.setGroundLayer(new TiledMapTileLayer(50, 50, 16, 16));
+        for (int i = 0; i < 10_000; i++) spawner.spawnRandom();
+
+        int enemy4 = 0;
+        for (Entity e : entities.getAll()) if (e instanceof Enemy4) enemy4++;
+        assertEquals(500, enemy4, 100); // %5
     }
 }

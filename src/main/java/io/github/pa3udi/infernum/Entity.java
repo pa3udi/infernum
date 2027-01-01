@@ -8,5 +8,7 @@ public interface Entity {
     int getHp();
     void setHp(int hp);
     int getMaxHp();
+    /** Bıçağın verdiği hasar; çoğu düşman tek vuruşta ölür. */
+    default int getBayonetDamage() { return getHp(); }
     com.badlogic.gdx.graphics.Texture getTexture();
 }

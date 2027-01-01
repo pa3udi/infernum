@@ -1,15 +1,15 @@
 {
     "id": "level2",
     "displayName": {"tr": "İçerisi", "en": "Inside"},
-    "mapFile": "flape.tmx",
-    "objectiveType": "KILL_COUNT",
-    "objectiveValue": 20,
+    "mapFile": "level2.tmx",
+    "objectiveType": "REACH_EXIT",
     "startWeapons": ["PISTOL"],
+    "gates": [{"object": "gate", "opensWith": "bayonet"}],
     "waves": [
-        {"delaySeconds": 2,  "enemyType": "ENEMY",  "count": 5},
-        {"delaySeconds": 12, "enemyType": "ENEMY2", "count": 5},
-        {"delaySeconds": 12, "enemyType": "ENEMY3", "count": 4},
-        {"delaySeconds": 15, "enemyType": "ENEMY",  "count": 6},
-        {"delaySeconds": 5,  "enemyType": "ENEMY2", "count": 6}
+        {"delaySeconds": 1.5, "enemyType": "ENEMY", "count": 2},
+        {"delaySeconds": 3,   "enemyType": "ENEMY", "count": 3, "reveals": "bayonet"},
+        {"trigger": "ambush", "delaySeconds": 0.5, "spawnArea": "left", "enemyType": "ENEMY", "count": 2, "quickTimeSeconds": 1.2},
+        {"delaySeconds": 0, "spawnArea": "right", "enemyType": "ENEMY", "count": 2, "quickTimeSeconds": 1.2},
+        {"delaySeconds": 0, "spawnArea": "top",   "enemyType": "ENEMY", "count": 2, "quickTimeSeconds": 1.2}
     ]
 }

@@ -10,4 +10,8 @@ public class WaveConfig {
     public float delaySeconds;
     public EnemySpawner.EnemyType enemyType;
     public int count;
+    /** Bu ve önceki dalgaların düşmanları ölünce ortaya çıkan obje; o ana kadar görünmez ve dokunulamaz. */
+    public String reveals;
+    /** 0'dan büyükse pusu: silahlar iner, düşman yaklaşınca zaman durur ve bu kadar saniye içinde bıçak kullanılmalıdır. */
+    public float quickTimeSeconds;
 }

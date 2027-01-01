@@ -122,6 +122,14 @@ public class CollisionHandler {
                 case AMMO_SMG:    SoundVariation.play(tinSound, 1f * MasterSound); b.dead = true; return 2;
                 case AMMO:        SoundVariation.play(tinSound, 1f * MasterSound); b.dead = true; return 1;
             }
+        } else if (e instanceof Enemy4) {
+            SoundVariation.play(splatSound, 1 * MasterSound);
+            b.dead = true;
+            return switch (b.getBulletType()) {
+                case AMMO_SMG    -> 4;
+                case AMMO_PISTOL -> 6;
+                case AMMO        -> 4; // 6 saçmanın hepsi değse de (24) ölmez
+            };
         }
         return 1;
     }

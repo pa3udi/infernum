@@ -24,4 +24,6 @@ public class LevelConfig {
     /** Başlangıç silahları; yoksa hepsi, [] ise silahsız. Bıçak da (BAYONET) sayılır. */
     public Array<Weapons.WeaponType> startWeapons;
     public Array<WaveConfig> waves;
+    /** İç kapılar; olmayabilir. */
+    public Array<GateConfig> gates;
 }

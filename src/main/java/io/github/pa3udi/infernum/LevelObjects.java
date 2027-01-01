@@ -21,7 +21,7 @@ import java.util.Set;
  * pistol, shotgun, smg, bayonet yerden alınan silah
  * spawn                         düşmanların çıktığı alan (yoksa harita kenarı)
  * exit                          REACH_EXIT hedefinin kapısı
- * başka bir isim                levels/*.json içinde trigger ya da spawnArea olarak kullanılır
+ * başka bir isim                levels/*.json içinde trigger, spawnArea ya da gates ile kullanılır
  */
 class LevelObjects {
 
@@ -93,10 +93,22 @@ class LevelObjects {
         Set<String> known = new java.util.HashSet<>(Set.of(PLAYER, SPAWN, EXIT));
         for (int i = 0; i < level.waves.size; i++) {
             WaveConfig wave = level.waves.get(i);
-            for (String name : new String[]{wave.trigger, wave.spawnArea}) {
+            for (String name : new String[]{wave.trigger, wave.spawnArea, wave.reveals}) {
                 if (name == null) continue;
                 if (objects.get(name).isEmpty()) return (i + 1) + ". dalga: haritada '" + name + "' objesi yok";
                 known.add(name);
+            }
+            if (wave.quickTimeSeconds > 0 && objects.get("bayonet").isEmpty() && level.startWeapons != null
+                    && !level.startWeapons.contains(Weapons.WeaponType.BAYONET, true)) {
+                return (i + 1) + ". dalga: quickTimeSeconds için bıçak (bayonet) gerekli";
+            }
+        }
+        if (level.gates != null) {
+            for (GateConfig gate : level.gates) {
+                for (String name : new String[]{gate.object, gate.opensWith}) {
+                    if (name == null || objects.get(name).isEmpty()) return "gates: haritada '" + name + "' objesi yok";
+                    known.add(name);
+                }
             }
         }
         if (level.objectiveType == LevelConfig.ObjectiveType.REACH_EXIT && objects.get(EXIT).isEmpty()) {
