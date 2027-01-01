@@ -47,7 +47,7 @@ public class CampaignGameScreen extends AbstractGameScreen {
     public CampaignGameScreen(Jgame game, LevelConfig level) {
         super(game);
         this.level = level;
-        spawner = new EnemySpawner(entityManager, enemyTex, enemy2Tex, enemy3Tex, game.rnd);
+        spawner = new EnemySpawner(entityManager, enemyTex, enemy2Tex, enemy3Tex, enemy4Tex, game.rnd);
         for (int i = 0; i < level.waves.size; i++) {
             if (level.waves.get(i).reveals != null) hidden.add(level.waves.get(i).reveals);
         }

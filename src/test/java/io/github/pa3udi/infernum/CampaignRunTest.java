@@ -9,6 +9,8 @@ import com.badlogic.gdx.utils.Array;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -456,5 +458,43 @@ class CampaignRunTest {
             game.frame();
         }
         assertEquals(before, game.glObjects);
+    }
+
+    /** Oyuncunun yanında duran tek bir ENEMY4; başka dalga gelmez. */
+    private Entity meetEnemy4() {
+        play(level(LevelConfig.ObjectiveType.KILL_COUNT, 2,
+                wave(0, EnemySpawner.EnemyType.ENEMY4, 1), wave(999, EnemySpawner.EnemyType.ENEMY, 1)));
+        ticks(1);
+        Enemy4 enemy = (Enemy4) enemies().first();
+        enemy.x = player().x + 100;
+        enemy.y = player().y;
+        enemy.speed = 0;
+        return enemy;
+    }
+
+    @ParameterizedTest
+    @CsvSource({"AMMO, 6, 2", "AMMO_PISTOL, 1, 5", "AMMO_SMG, 1, 8"})
+    @SuppressWarnings("unchecked")
+    void enemy4SurvivesAFullShotFromEveryGun(Bullet.BulletType type, int bulletsPerShot, int shotsToKill) {
+        Entity enemy = meetEnemy4();
+        Array<Bullet> bullets = (Array<Bullet>) HeadlessGame.get(screen, "bullets");
+        for (int shot = 1; shot <= shotsToKill; shot++) {
+            assertFalse(enemy.isDead(), "atış " + shot);
+            for (int i = 0; i < bulletsPerShot; i++) {
+                bullets.add(new Bullet(enemy.getX() + 32, enemy.getY() + 32, 0, type));
+            }
+            for (int i = 0; i < 10; i++) game.frame(); // delip geçen mermi her karede yeniden vururdu
+        }
+        assertTrue(enemy.isDead());
+    }
+
+    @Test
+    void enemy4NeedsTwoKnifeHits() {
+        Entity enemy = meetEnemy4();
+        player().useBayonet();
+        assertFalse(enemy.isDead());
+        ticks(200); // bıçağın bekleme süresi
+        player().useBayonet();
+        assertTrue(enemy.isDead());
     }
 }

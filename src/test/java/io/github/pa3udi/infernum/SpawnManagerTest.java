@@ -22,7 +22,7 @@ class SpawnManagerTest {
     private final GameTickManager ticks = new GameTickManager();
 
     private void start(long seed, float baseInterval, float minInterval, int score) {
-        SpawnManager spawner = new SpawnManager(entities, null, null, null,
+        SpawnManager spawner = new SpawnManager(entities, null, null, null, null,
                 new Random(seed), baseInterval, minInterval);
         spawner.setGroundLayer(new TiledMapTileLayer(50, 50, 16, 16)); // flape.tmx boyutları
         ticks.addListener(tick -> spawner.handleEnemySpawn(tick, score, ticks));
@@ -59,12 +59,12 @@ class SpawnManagerTest {
         }
     }
 
-    /** Değerler, refactor öncesindeki SpawnManager çalıştırılarak kaydedildi. */
+    /** Konumlar refactor öncesinden kalma kayıttır; tipler ENEMY4 eklenince yeniden kaydedildi. */
     @Test
     void fixedSeedProducesRecordedSequence() {
         Class<?>[] types = {
-                Enemy.class, Enemy2.class, Enemy.class, Enemy.class, Enemy.class, Enemy.class,
-                Enemy.class, Enemy2.class, Enemy2.class, Enemy3.class, Enemy.class, Enemy2.class
+                Enemy.class, Enemy.class, Enemy.class, Enemy.class, Enemy2.class, Enemy.class,
+                Enemy.class, Enemy3.class, Enemy.class, Enemy4.class, Enemy.class, Enemy2.class
         };
         float[][] positions = {
                 {2450.0f, 1231.7029f}, {1999.4192f, -50.0f}, {2450.0f, 299.2035f},

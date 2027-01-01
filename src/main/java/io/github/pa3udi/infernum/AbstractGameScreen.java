@@ -75,6 +75,7 @@ public abstract class AbstractGameScreen implements Screen {
     protected Texture enemyTex;
     protected Texture enemy2Tex;
     protected Texture enemy3Tex;
+    protected Texture enemy4Tex;
     protected Texture bloodTex;
     protected Texture tozTex;
     protected Texture heartTex;
@@ -215,6 +216,7 @@ public abstract class AbstractGameScreen implements Screen {
         enemyTex      = Assets.getTexture(Assets.Textures.ENEMY);
         enemy2Tex     = Assets.getTexture(Assets.Textures.ENEMY2);
         enemy3Tex     = Assets.getTexture(Assets.Textures.ENEMY3);
+        enemy4Tex     = Assets.getTexture(Assets.Textures.ENEMY4);
         bloodTex      = Assets.getTexture(Assets.Textures.BLOOD);
         tozTex        = Assets.getTexture(Assets.Textures.TOZ);
         heartTex      = Assets.getTexture(Assets.Textures.HEART);
@@ -256,6 +258,11 @@ public abstract class AbstractGameScreen implements Screen {
         bayonetCooldown.start(tickManager.getCurrentTick());
         for (Entity e : entityManager.getAll()) {
             if (!e.isDead() && isInBayonetRange(e.getX(), e.getY())) {
+                e.setHp(e.getHp() - e.getBayonetDamage());
+                if (e.getHp() > 0) {
+                    damageFlashManager.triggerEnemyFlash(e, tickManager.getCurrentTick());
+                    continue;
+                }
                 e.setDead(true);
                 createBloodEffect(e.getX(), e.getY());
                 SoundVariation.play(popSound, 1f * MasterSound);
