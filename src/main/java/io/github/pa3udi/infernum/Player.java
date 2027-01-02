@@ -18,7 +18,6 @@ public class Player {
     private Weapons currentWeapon;
     /** Pusuda ateşli silah kullanılamaz; eldeki silah unutulmaz. */
     private boolean gunsLowered = false;
-    private boolean weaponJustChanged = false;
     /** Oyuncunun kullanabildiği silahlar; varsayılan olarak hepsi. */
     private final Set<Weapons.WeaponType> ownedWeapons = EnumSet.allOf(Weapons.WeaponType.class);
 
@@ -288,7 +287,6 @@ public class Player {
     public void setWeapon(Weapons weapon) {
         this.currentWeapon    = weapon;
         this.gun              = Assets.getTexture(weapon.getGunTexturePath());
-        this.weaponJustChanged = true;
     }
 
     private void selectWeapon(Weapons.WeaponType type) {
@@ -313,11 +311,6 @@ public class Player {
     public void pickUpWeapon(Weapons.WeaponType type) {
         ownedWeapons.add(type);
         if (type != Weapons.WeaponType.BAYONET) selectWeapon(type);
-    }
-
-    public boolean isWeaponJustChanged() {
-        if (weaponJustChanged) { weaponJustChanged = false; return true; }
-        return false;
     }
 
     public float getCenterX() { return x + texture.getWidth()  / 2f; }

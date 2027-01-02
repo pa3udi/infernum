@@ -17,7 +17,7 @@ public class GameServer {
     private static final float BAYONET_RANGE   = 150f;
     private static final float PLAYER_SPEED    = 1000f;
 
-    private static final int SHOOT_COOLDOWN_DEFAULT_TICKS   = 16;
+    private static final int NEVER_SHOT                      = -1_000_000;
     private static final int HIT_COOLDOWN_TICKS              = 16;
     private static final int BAYONET_COOLDOWN_TICKS          = 60;
 
@@ -531,7 +531,7 @@ public class GameServer {
                 p.firedBulletType = -1;
                 p.damagedThisTick = false;
                 p.bayonetUsedThisTick = false;
-                p.shootCooldown.stop();
+                p.lastShotTick = NEVER_SHOT;
                 p.hitCooldown.stop();
                 p.bayonetCooldown.stop();
                 p.lastInput = null;
@@ -714,7 +714,6 @@ public class GameServer {
                 && input.weaponSlot <= MAX_WEAPON_SLOT
                 && input.weaponSlot != p.weaponSlot) {
             p.weaponSlot = input.weaponSlot;
-            p.shootCooldown.stop(); // GameScreen'deki weaponJustChanged davranışı
         }
 
         if (input.bayonetPressed && !p.bayonetCooldown.isRunning()) {
@@ -735,11 +734,10 @@ public class GameServer {
         }
         p.prevFireHeld = fireHeld;
 
-        if (shouldFire && !p.shootCooldown.isRunning()) {
+        if (shouldFire && currentTick - p.lastShotTick > w.fireRateTicks) {
             float angle = Float.isFinite(input.aimAngle) ? input.aimAngle : 0f;
             spawnBullets(p, angle, w);
-            p.shootCooldown = new ServerTickTimer(w.fireRateTicks);
-            p.shootCooldown.start(currentTick);
+            p.lastShotTick = currentTick;
             p.firedThisTick = true;
             p.firedBulletType = w.bulletType;
         }
@@ -796,7 +794,6 @@ public class GameServer {
     }
 
     private void processCooldowns(ServerPlayerState p) {
-        if (p.shootCooldown.isFinished(currentTick))       p.shootCooldown.stop();
         if (p.hitCooldown.isFinished(currentTick))         p.hitCooldown.stop();
         if (p.bayonetCooldown.isFinished(currentTick))     p.bayonetCooldown.stop();
     }
@@ -1021,7 +1018,8 @@ public class GameServer {
         boolean firedThisTick = false;
         byte firedBulletType = -1;
         boolean damagedThisTick = false;
-        ServerTickTimer shootCooldown        = new ServerTickTimer(SHOOT_COOLDOWN_DEFAULT_TICKS);
+        /** Hangi silahla olursa olsun son atış; silah değiştirmek beklemeyi sıfırlamaz. */
+        int lastShotTick                     = NEVER_SHOT;
         ServerTickTimer hitCooldown          = new ServerTickTimer(HIT_COOLDOWN_TICKS);
         ServerTickTimer bayonetCooldown      = new ServerTickTimer(BAYONET_COOLDOWN_TICKS);
         PlayerInput lastInput = null;

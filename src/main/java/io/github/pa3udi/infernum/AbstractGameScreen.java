@@ -92,13 +92,11 @@ public abstract class AbstractGameScreen implements Screen {
     protected Array<BloodParticle> bloods = new Array<>();
     protected Array<toz> tozlar = new Array<>();
 
-    protected GameTickManager.TickTimer shootCooldown;
     protected GameTickManager.TickTimer hitCooldown;
     protected GameTickManager.TickTimer slowdownTimer;
     protected GameTickManager.TickTimer deathTimer;
     protected GameTickManager.TickTimer bayonetCooldown;
 
-    protected int shootCooldownTicks = 16;
     protected int hitCooldownTicks = 16;
     protected int slowdownTicks = 40;
     protected int deathDelayTicks = 20;
@@ -193,13 +191,10 @@ public abstract class AbstractGameScreen implements Screen {
 
     protected void applyDifficultySettings() {
         if ("ZOR".equals(difficulty)) {
-            shootCooldownTicks = 16;
             hitCooldownTicks   = 10;
         } else if ("Ben Erlik Han'ım".equals(difficulty)) {
-            shootCooldownTicks = 20;
             hitCooldownTicks   = 5;
         } else {
-            shootCooldownTicks = 16;
             hitCooldownTicks   = 16;
         }
     }
@@ -298,9 +293,6 @@ public abstract class AbstractGameScreen implements Screen {
             slowdownTimer.stop();
         }
 
-        if (player.isWeaponJustChanged()) shootCooldown.stop();
-
-        if (shootCooldown.isRunning() && shootCooldown.isFinished(currentTick)) shootCooldown.stop();
         if (hitCooldown.isRunning()   && hitCooldown.isFinished(currentTick))   hitCooldown.stop();
         if (bayonetCooldown.isRunning() && bayonetCooldown.isFinished(currentTick)) bayonetCooldown.stop();
     }
@@ -342,7 +334,7 @@ public abstract class AbstractGameScreen implements Screen {
         player.update(delta, wallLayer, lowObstacleLayer);
         float aimAngle = player.getAngleToMouse(camera);
         lighting.updateConeLight(player.getCenterX(), player.getCenterY(), aimAngle);
-        shootingHandler.handle(shootCooldown.isRunning(), tickManager.getCurrentTick());
+        shootingHandler.handle(tickManager.getCurrentTick());
         updateBloodParticles(delta);
         updateToz(delta);
         updateBayonetAnim(delta);
@@ -444,7 +436,6 @@ public abstract class AbstractGameScreen implements Screen {
         difficulty = resolveDifficulty(config);
         applyDifficultySettings();
 
-        shootCooldown   = new GameTickManager.TickTimer(shootCooldownTicks);
         hitCooldown     = new GameTickManager.TickTimer(hitCooldownTicks);
         slowdownTimer   = new GameTickManager.TickTimer(slowdownTicks);
         deathTimer      = new GameTickManager.TickTimer(deathDelayTicks);
@@ -478,12 +469,7 @@ public abstract class AbstractGameScreen implements Screen {
                 });
 
         shootingHandler = new ShootingHandler(player, bullets, shootSound, SmgSound, ShotgunSound,
-                camera, new ShootingHandler.ShootingListener() {
-            @Override
-            public void onShoot(GameTickManager.TickTimer newCooldown) {
-                shootCooldown = newCooldown;
-            }
-        });
+                camera);
     }
 
     private void loadMapAndRenderer() {
