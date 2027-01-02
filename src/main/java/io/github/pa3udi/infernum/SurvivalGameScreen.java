@@ -47,7 +47,7 @@ public class SurvivalGameScreen extends AbstractGameScreen {
 
     @Override
     protected void onModeTick(int currentTick) {
-        spawnManager.handleEnemySpawn(currentTick, score, tickManager);
+        if (worldTicked) spawnManager.handleEnemySpawn(worldTick, score);
     }
 
     @Override

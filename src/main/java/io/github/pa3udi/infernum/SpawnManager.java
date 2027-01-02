@@ -22,10 +22,10 @@ public class SpawnManager {
         this.minSpawnInterval  = minSpawnInterval;
     }
 
-    public void handleEnemySpawn(int currentTick, int score, GameTickManager tickManager) {
+    public void handleEnemySpawn(int currentTick, int score) {
         float currentSpawnInterval = Math.max(minSpawnInterval, baseSpawnInterval - (score * 0.01f));
         int spawnIntervalTicks = (int)(currentSpawnInterval * 20);
-        if (tickManager.hasTicksPassed(lastSpawnTick, spawnIntervalTicks)) {
+        if (currentTick - lastSpawnTick >= spawnIntervalTicks) {
             spawner.spawnRandom();
             lastSpawnTick = currentTick;
         }

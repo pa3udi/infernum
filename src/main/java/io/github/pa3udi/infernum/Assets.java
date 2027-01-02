@@ -15,6 +15,7 @@ public class Assets {
         public static final String SHOTGUN = "spas.png";
         public static final String SMG = "mp5.png";
         public static final String BAYONET = "bayonet.png";
+        public static final String WEAPON4 = "weapon4.png";
         public static final String BULLET = "bullet8.png";
         public static final String BULLET_SMG = "bullet77.png";
         public static final String BULLET_PISTOL = "bullet87.png";
@@ -77,6 +78,7 @@ public class Assets {
         manager.load(Textures.SHOTGUN, Texture.class);
         manager.load(Textures.SMG, Texture.class);
         manager.load(Textures.BAYONET, Texture.class);
+        manager.load(Textures.WEAPON4, Texture.class);
 
         manager.load(Textures.MRTF, Texture.class);
 

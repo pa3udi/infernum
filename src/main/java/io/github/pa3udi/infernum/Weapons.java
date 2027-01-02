@@ -5,7 +5,9 @@ public class Weapons {
         PISTOL,
         SHOTGUN,
         SMG,
-        BAYONET
+        BAYONET,
+        /** Mermi atmaz; zamanı yavaşlatır. */
+        TIME_GUN
     }
     private String gunTexturePath;
     private WeaponType type;
@@ -55,6 +57,11 @@ public class Weapons {
                 bulletSpeed = 900f;
                 bulletSpread = 5f;
                 isAutomatic = true;
+                break;
+            case TIME_GUN:
+                gunTexturePath = Assets.Textures.WEAPON4;
+                gunScale = 2f;
+                isAutomatic = false;
                 break;
         }
     }

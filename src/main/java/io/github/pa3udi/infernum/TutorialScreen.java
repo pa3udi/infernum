@@ -192,7 +192,9 @@ public class TutorialScreen implements Screen {
         player = new Player(cx, cy, playerTex, 0);
         player.setHitCooldown(hitCooldown);
         player.setBayonetCooldown(bayonetCooldown);
-        player.setWeapon(new Weapons(Weapons.WeaponType.PISTOL));
+        // TIME_GUN eğitimde yok.
+        player.setOwnedWeapons(java.util.List.of(Weapons.WeaponType.PISTOL, Weapons.WeaponType.SHOTGUN,
+                Weapons.WeaponType.SMG, Weapons.WeaponType.BAYONET));
 
         player.setBayonetCallback(new Player.BayonetCallback() {
             @Override

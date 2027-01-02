@@ -1,5 +1,7 @@
 package io.github.pa3udi.infernum;
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
@@ -16,6 +18,8 @@ public class HUD {
     private Texture hotbar1;
     private Texture hotbar2;
     private Texture hotbar3;
+    private Texture timeGunTex;
+    private SlowTime slowTime;
     private Jgame game;
     private EntityManager entityManager;
     private OrthographicCamera worldCamera;
@@ -23,10 +27,13 @@ public class HUD {
 
     public static String hudcolornum = "WHITE";
     private static Color hudcolor = Color.WHITE;
+    private final Color barColor = new Color();
     public static float hudScale = 1f;
 
     private static final Weapons.WeaponType[] HOTBAR_ORDER =
             {Weapons.WeaponType.PISTOL, Weapons.WeaponType.SHOTGUN, Weapons.WeaponType.SMG};
+
+    private static final float HOTBAR_PIXEL = 5f;
 
     private static final float UI_WIDTH  = 1024f;
     private static final float UI_HEIGHT = 768f;
@@ -34,6 +41,7 @@ public class HUD {
     public HUD(BitmapFont font, ShapeRenderer shapeRenderer,
                Texture heartTex, Texture heartEmptyTex, Texture regenHeartTex,
                Texture hotbar1, Texture hotbar2, Texture hotbar3,
+               Texture timeGunTex, SlowTime slowTime,
                Jgame game, EntityManager entityManager,
                OrthographicCamera worldCamera, OrthographicCamera uiCamera) {
         this.font          = font;
@@ -44,6 +52,8 @@ public class HUD {
         this.hotbar1       = hotbar1;
         this.hotbar2       = hotbar2;
         this.hotbar3       = hotbar3;
+        this.timeGunTex    = timeGunTex;
+        this.slowTime      = slowTime;
         this.game          = game;
         this.entityManager = entityManager;
         this.worldCamera   = worldCamera;
@@ -54,6 +64,7 @@ public class HUD {
                        boolean isSlowed, float slowRemaining,
                        int score, GameTickManager.TickTimer bayonetCooldown,
                        int currentTick) {
+        if (slowTime.isActive(currentTick)) drawSlowTimeTint();
         drawHealthBars(batch);
         batch.setProjectionMatrix(uiCamera.combined);
         shapeRenderer.setProjectionMatrix(uiCamera.combined);
@@ -64,6 +75,7 @@ public class HUD {
         if (player.hasWeapon(Weapons.WeaponType.BAYONET)) {
             renderBayonetCooldownBar(batch, bayonetCooldown, currentTick);
         }
+        if (player.hasWeapon(Weapons.WeaponType.TIME_GUN)) renderSlowTimeBar(batch, currentTick);
         batch.end();
     }
 
@@ -87,32 +99,52 @@ public class HUD {
 
         if (player != null && player.getWeapon() == null) return;
 
-        Texture current = hotbar1;
-        if (player != null && player.getWeapon() != null) {
-            current = switch (player.getWeapon().getType()) {
-                case PISTOL -> hotbar1;
-                case SHOTGUN -> hotbar2;
-                case SMG -> hotbar3;
-                default -> current;
-            };
-        }
-        if (player == null || ownsAll(player)) {
-            batch.draw(current, hotbarX, hotbarY, hotbarWidth, hotbarHeight);
-            return;
-        }
-        // Sadece sahip olunan silahların kutuları. Resimde üç kutu üst üste: 17 piksel arayla, 18 piksel boyunda.
-        float pixel = hotbarHeight / current.getHeight();
+        Weapons.WeaponType selected = player == null ? Weapons.WeaponType.PISTOL : player.getWeapon().getType();
+        boolean timeGunSelected = selected == Weapons.WeaponType.TIME_GUN;
+        boolean hasTimeGun = player != null && player.hasWeapon(Weapons.WeaponType.TIME_GUN);
+        if (hasTimeGun && !timeGunSelected) renderTimeGunSlot(batch, hotbarX, hotbarY + hotbarHeight, false);
+
+        Texture current = switch (selected) {
+            case SHOTGUN -> hotbar2;
+            case SMG -> hotbar3;
+            default -> hotbar1;
+        };
+        // Resimde üç kutu üst üste: 17 piksel arayla, 18 piksel boyunda. Sadece sahip olunanlar çizilir.
         for (int i = 0; i < HOTBAR_ORDER.length; i++) {
-            if (!player.hasWeapon(HOTBAR_ORDER[i])) continue;
+            if (player != null && !player.hasWeapon(HOTBAR_ORDER[i])) continue;
             int top = i * 17;
-            batch.draw(current, hotbarX, hotbarY + hotbarHeight - (top + 18) * pixel, hotbarWidth, 18 * pixel,
-                    0, top, current.getWidth(), 18, false, false);
+            int bottom = top + 18;
+            if (!timeGunSelected) {
+                drawHotbarRows(batch, current, hotbarX, hotbarY + hotbarHeight, top, bottom);
+                continue;
+            }
+            // Üçü de seçili değil: ilk kutu hotbar3'te, geri kalanı hotbar1'de seçilmemiş haliyle var.
+            if (top < 18) drawHotbarRows(batch, hotbar3, hotbarX, hotbarY + hotbarHeight, top, Math.min(bottom, 18));
+            if (bottom > 18) drawHotbarRows(batch, hotbar1, hotbarX, hotbarY + hotbarHeight, Math.max(top, 18), bottom);
         }
+
+        if (timeGunSelected) renderTimeGunSlot(batch, hotbarX, hotbarY + hotbarHeight, true);
     }
 
-    private static boolean ownsAll(Player player) {
-        for (Weapons.WeaponType type : HOTBAR_ORDER) if (!player.hasWeapon(type)) return false;
-        return true;
+    private void drawHotbarRows(SpriteBatch batch, Texture hotbar, float x, float topY, int fromRow, int toRow) {
+        batch.draw(hotbar, x, topY - toRow * HOTBAR_PIXEL, hotbar.getWidth() * HOTBAR_PIXEL, (toRow - fromRow) * HOTBAR_PIXEL,
+                0, fromRow, hotbar.getWidth(), toRow - fromRow, false, false);
+    }
+
+    /** Hotbar resimlerinde olmayan 4. kutu; çerçevesi ilk kutudan alınır. */
+    private void renderTimeGunSlot(SpriteBatch batch, float x, float topY, boolean selected) {
+        Texture frame = selected ? hotbar1 : hotbar3;
+        float px = HOTBAR_PIXEL;
+        float width = frame.getWidth() * px, height = 18 * px;
+        float y = topY - 51 * px - height;
+        batch.draw(frame, x, y + height - px, width, px, 0, 0, frame.getWidth(), 1, false, false);
+        batch.draw(frame, x, y, width, px, 0, 0, frame.getWidth(), 1, false, false);
+        batch.draw(frame, x, y, px, height, 0, 0, 1, 18, false, false);
+        batch.draw(frame, x + width - px, y, px, height, 0, 0, 1, 18, false, false);
+
+        float iconWidth = 16 * px;
+        float iconHeight = iconWidth * timeGunTex.getHeight() / timeGunTex.getWidth();
+        batch.draw(timeGunTex, x + (width - iconWidth) / 2f, y + (height - iconHeight) / 2f, iconWidth, iconHeight);
     }
 
     private void renderHearts(SpriteBatch batch, Player player) {
@@ -184,31 +216,42 @@ public class HUD {
     }
 
     private void renderBayonetCooldownBar(SpriteBatch batch, GameTickManager.TickTimer bayonetCooldown, int currentTick) {
+        boolean running = bayonetCooldown != null && bayonetCooldown.isRunning();
+        float progress = running ? bayonetCooldown.getProgress(currentTick) : 1f;
+        if (progress >= 1f) barColor.set(0.2f, 0.8f, 0.2f, 1f);
+        else barColor.set(1f - progress * 0.5f, progress * 0.8f, 0.1f, 1f);
+
+        String label = game.bundle.get("game.ui.bayonet") + (running
+                ? game.bundle.format("game.ui.bayonet.cooldown", bayonetCooldown.getRemainingSeconds(currentTick))
+                : game.bundle.get("game.ui.bayonet.ready"));
+        renderBar(batch, 40, progress, label);
+    }
+
+    private void renderSlowTimeBar(SpriteBatch batch, int currentTick) {
+        if (slowTime.isActive(currentTick)) barColor.set(0.3f, 0.6f, 1f, 1f);
+        else if (slowTime.isReady(currentTick)) barColor.set(0.2f, 0.8f, 0.2f, 1f);
+        else barColor.set(0.5f, 0.5f, 0.5f, 1f);
+
+        String label = game.bundle.get("game.ui.slowtime") + (slowTime.isReady(currentTick)
+                ? game.bundle.get("game.ui.bayonet.ready")
+                : game.bundle.format("game.ui.bayonet.cooldown", slowTime.getRemainingSeconds(currentTick)));
+        renderBar(batch, 40 + 50 * hudScale, slowTime.getCharge(currentTick), label);
+    }
+
+    /** Sağ altta, üstünde yazısı olan bir doluluk çubuğu; rengi barColor'dan alır. */
+    private void renderBar(SpriteBatch batch, float barY, float progress, String label) {
         batch.end();
 
         float barWidth  = 200 * hudScale;
         float barHeight = 20 * hudScale;
         float barX      = UI_WIDTH - barWidth - 20;
-        float barY      = 40;
 
         shapeRenderer.setProjectionMatrix(uiCamera.combined);
         shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
         shapeRenderer.setColor(0.2f, 0.2f, 0.2f, 0.8f);
         shapeRenderer.rect(barX, barY, barWidth, barHeight);
-
-        if (bayonetCooldown != null) {
-            float progress = bayonetCooldown.isRunning()
-                    ? bayonetCooldown.getProgress(currentTick)
-                    : 1.0f;
-
-            if (progress >= 1.0f) {
-                shapeRenderer.setColor(0.2f, 0.8f, 0.2f, 1.0f);
-            } else {
-                shapeRenderer.setColor(1.0f - (progress * 0.5f), progress * 0.8f, 0.1f, 1.0f);
-            }
-            shapeRenderer.rect(barX, barY, barWidth * progress, barHeight);
-        }
-
+        shapeRenderer.setColor(barColor);
+        shapeRenderer.rect(barX, barY, barWidth * progress, barHeight);
         shapeRenderer.end();
         shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
         shapeRenderer.setColor(1f, 1f, 1f, 1f);
@@ -218,14 +261,19 @@ public class HUD {
         batch.begin();
         font.setColor(hudcolor);
         font.getData().setScale(hudScale / 2);
-        String label = game.bundle.get("game.ui.bayonet");
-        if (bayonetCooldown != null && bayonetCooldown.isRunning()) {
-            label += game.bundle.format("game.ui.bayonet.cooldown",
-                    bayonetCooldown.getRemainingSeconds(currentTick));
-        } else {
-            label += game.bundle.get("game.ui.bayonet.ready");
-        }
         font.draw(batch, label, barX, barY + barHeight + 18);
         font.getData().setScale(hudScale);
+    }
+
+    /** Zaman yavaşken ekranı hafif maviye boyar. */
+    private void drawSlowTimeTint() {
+        Gdx.gl.glEnable(GL20.GL_BLEND);
+        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA); // ışıklar başka bir ayar bırakıyor
+        shapeRenderer.setProjectionMatrix(uiCamera.combined);
+        shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
+        shapeRenderer.setColor(0.2f, 0.4f, 1f, 0.15f);
+        shapeRenderer.rect(-UI_WIDTH, -UI_HEIGHT, UI_WIDTH * 3f, UI_HEIGHT * 3f);
+        shapeRenderer.end();
+        Gdx.gl.glDisable(GL20.GL_BLEND);
     }
 }

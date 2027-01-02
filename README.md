@@ -64,7 +64,7 @@ Each enemy type has one weapon that shreds it — and weapons that barely scratc
 | Aim | Mouse | Right Stick |
 | Shoot | `Left Click` | `RT` |
 | Bayonet | `Right Click` | `RB` |
-| Switch weapon | `1` / `2` / `3` | `X` / `Y` / `B` |
+| Switch weapon | `1` / `2` / `3` / `4` | `X` / `Y` / `B` / `A` |
 | Pause | `ESC` | — |
 | Quit | `Q` | — |
 
@@ -171,7 +171,7 @@ Her düşman tipinin bir zayıf noktası var — yanlış silahla çok az hasar 
 | Nişan | Fare | Sağ Analog |
 | Ateş | `Sol Tık` | `RT` |
 | Bayonet | `Sağ Tık` | `RB` |
-| Silah değiştir | `1` / `2` / `3` | `X` / `Y` / `B` |
+| Silah değiştir | `1` / `2` / `3` / `4` | `X` / `Y` / `B` / `A` |
 | Duraklat | `ESC` | — |
 | Çıkış | `Q` | — |
 

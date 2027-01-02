@@ -94,7 +94,7 @@ Her objeyi koyduktan sonra **Properties** panelindeki **Name** alanını doldur.
 | Name | Anlamı |
 |---|---|
 | `player` | Oyuncunun doğduğu yer |
-| `pistol`, `shotgun`, `smg`, `bayonet` | Yerden alınan silah |
+| `pistol`, `shotgun`, `smg`, `bayonet`, `time_gun` | Yerden alınan silah (`time_gun`: zamanı 10 saniye yavaşlatır) |
 | `spawn` | Düşmanların çıktığı alan; yoksa harita kenarından gelirler |
 | `exit` | Çıkış kapısı (`REACH_EXIT` için) |
 
@@ -137,7 +137,7 @@ Okunuşu: oyuncu silahsız başlar. Pompalıyı aldıktan 1 saniye sonra 2 düş
 | `mapFile` | evet | Harita dosyası |
 | `objectiveType` | evet | Bölümün nasıl biteceği, aşağıda |
 | `objectiveValue` | duruma göre | Hedef sayısı; `REACH_EXIT` için yazma |
-| `startWeapons` | hayır | `PISTOL`, `SHOTGUN`, `SMG`, `BAYONET`. `[]` silahsız demek; **hiç yazmazsan bütün silahlar verilir** |
+| `startWeapons` | hayır | `PISTOL`, `SHOTGUN`, `SMG`, `BAYONET`, `TIME_GUN`. `[]` silahsız demek; **hiç yazmazsan bütün silahlar verilir** |
 | `waves` | evet | Düşman dalgaları, en az bir tane |
 | `gates` | hayır | İç kapılar, [tarifi aşağıda](#iç-kapı-açmak) |
 | `difficulty` | hayır | `NORMAL`, `ZOR` ya da `Ben Erlik Han'ım`. Yazmazsan oyuncunun ayarı geçerli olur |

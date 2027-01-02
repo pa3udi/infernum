@@ -17,17 +17,19 @@ public class ShootingHandler {
     private OrthographicCamera camera;
     /** Hangi silahla olursa olsun son atış; silah değiştirmek beklemeyi sıfırlamaz. */
     private int lastShotTick = NEVER;
+    private final Runnable timeGun;
     private float MasterSound;
 
     public ShootingHandler(Player player, Array<Bullet> bullets,
                            Sound shootSound, Sound smgSound, Sound shotgunSound,
-                           OrthographicCamera camera) {
+                           OrthographicCamera camera, Runnable timeGun) {
         this.player       = player;
         this.bullets      = bullets;
         this.shootSound   = shootSound;
         this.smgSound     = smgSound;
         this.shotgunSound = shotgunSound;
         this.camera       = camera;
+        this.timeGun      = timeGun;
 
         this.MasterSound  = AbstractGameScreen.getMasterSound();
     }
@@ -48,6 +50,11 @@ public class ShootingHandler {
         }
 
         player.prevTriggerFired = triggerNow;
+
+        if (w.getType() == Weapons.WeaponType.TIME_GUN) {
+            if (shootInput) timeGun.run(); // atış sayılmaz: hemen silah değiştirip ateş edilebilir
+            return;
+        }
 
         if (shootInput && currentTick - lastShotTick > w.getFireRateTicks()) {
             float baseAngle = player.getAngleToMouse(camera);

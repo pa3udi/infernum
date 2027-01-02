@@ -25,7 +25,7 @@ class SpawnManagerTest {
         SpawnManager spawner = new SpawnManager(entities, null, null, null, null, null,
                 new Random(seed), baseInterval, minInterval);
         spawner.setGroundLayer(new TiledMapTileLayer(50, 50, 16, 16)); // flape.tmx boyutları
-        ticks.addListener(tick -> spawner.handleEnemySpawn(tick, score, ticks));
+        ticks.addListener(tick -> spawner.handleEnemySpawn(tick, score));
     }
 
     /** Aralıklar SurvivalGameScreen'deki zorluk değerleridir: Normal, ZOR, Ben Erlik Han'ım. */

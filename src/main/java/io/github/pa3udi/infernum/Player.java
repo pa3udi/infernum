@@ -42,6 +42,7 @@ public class Player {
     private static final int GAMEPAD_BUTTON_X            = 2;   // X   — silah 1
     private static final int GAMEPAD_BUTTON_Y            = 3;   // Y   — silah 2
     private static final int GAMEPAD_BUTTON_B            = 1;   // B   — silah 3
+    private static final int GAMEPAD_BUTTON_A            = 0;   // A   — silah 4
 
     private static final int   GAMEPAD_AXIS_LEFT_X       = 0;   // Sol analog yatay
     private static final int   GAMEPAD_AXIS_LEFT_Y       = 1;   // Sol analog dikey
@@ -56,6 +57,7 @@ public class Player {
     private boolean prevButtonX      = false;
     private boolean prevButtonY      = false;
     private boolean prevButtonB      = false;
+    private boolean prevButtonA      = false;
     public  boolean prevTriggerFired = false;
 
     public static float speedboost = 1.0f;
@@ -101,10 +103,12 @@ public class Player {
         if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_1)) selectWeapon(Weapons.WeaponType.PISTOL);
         if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_2)) selectWeapon(Weapons.WeaponType.SHOTGUN);
         if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_3)) selectWeapon(Weapons.WeaponType.SMG);
+        if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_4)) selectWeapon(Weapons.WeaponType.TIME_GUN);
 
         if (gamepadJustPressed(c, GAMEPAD_BUTTON_X, prevButtonX)) selectWeapon(Weapons.WeaponType.PISTOL);
         if (gamepadJustPressed(c, GAMEPAD_BUTTON_Y, prevButtonY)) selectWeapon(Weapons.WeaponType.SHOTGUN);
         if (gamepadJustPressed(c, GAMEPAD_BUTTON_B, prevButtonB)) selectWeapon(Weapons.WeaponType.SMG);
+        if (gamepadJustPressed(c, GAMEPAD_BUTTON_A, prevButtonA)) selectWeapon(Weapons.WeaponType.TIME_GUN);
 
         if (isBayonetJustPressed()) useBayonet();
 
@@ -112,8 +116,9 @@ public class Player {
             prevButtonX     = c.getButton(GAMEPAD_BUTTON_X);
             prevButtonY     = c.getButton(GAMEPAD_BUTTON_Y);
             prevButtonB     = c.getButton(GAMEPAD_BUTTON_B);
+            prevButtonA     = c.getButton(GAMEPAD_BUTTON_A);
         } else {
-            prevButtonX = prevButtonY = prevButtonB = false;
+            prevButtonX = prevButtonY = prevButtonB = prevButtonA = false;
         }
     }
 

@@ -87,6 +87,7 @@ public abstract class AbstractGameScreen implements Screen {
     protected Texture Hotbar1;
     protected Texture Hotbar2;
     protected Texture Hotbar3;
+    protected Texture timeGunTex;
 
     protected Array<Bullet> bullets = new Array<>();
     protected Array<BloodParticle> bloods = new Array<>();
@@ -96,6 +97,12 @@ public abstract class AbstractGameScreen implements Screen {
     protected GameTickManager.TickTimer slowdownTimer;
     protected GameTickManager.TickTimer deathTimer;
     protected GameTickManager.TickTimer bayonetCooldown;
+
+    private final SlowTime slowTime = new SlowTime();
+    /** Zaman yavaşken daha seyrek ilerleyen tick; yavaşlamadıysa gerçek tick ile aynıdır. */
+    protected int worldTick = -1;
+    /** Bu tick'te worldTick ilerledi mi; modların dalga ve süre sayaçları buna bakar. */
+    protected boolean worldTicked = true;
 
     protected int hitCooldownTicks = 16;
     protected int slowdownTicks = 40;
@@ -224,6 +231,7 @@ public abstract class AbstractGameScreen implements Screen {
         Hotbar1 = Assets.getTexture(Assets.Textures.HOTBAR1);
         Hotbar2 = Assets.getTexture(Assets.Textures.HOTBAR2);
         Hotbar3 = Assets.getTexture(Assets.Textures.HOTBAR3);
+        timeGunTex = Assets.getTexture(Assets.Textures.WEAPON4);
     }
 
     protected void loadConfig() {
@@ -277,6 +285,8 @@ public abstract class AbstractGameScreen implements Screen {
 
     private void handleTick(int currentTick) {
         if (runEnded) return; // aynı karedeki telafi tick'leri
+        worldTicked = !slowTime.isActive(currentTick) || currentTick % SlowTime.FACTOR == 0;
+        if (worldTicked) worldTick++;
         onModeTick(currentTick);
         checkAndStopTimers(currentTick);
     }
@@ -370,11 +380,19 @@ public abstract class AbstractGameScreen implements Screen {
     protected void updateBullets(float delta) {
         float mapWidth  = groundLayer.getWidth()  * groundLayer.getTileWidth()  * 3f;
         float mapHeight = groundLayer.getHeight() * groundLayer.getTileHeight() * 3f;
-        for (Bullet b : bullets) b.update(delta, wallLayer, mapWidth, mapHeight);
+        for (Bullet b : bullets) b.update(toWorldDelta(delta), wallLayer, mapWidth, mapHeight);
     }
 
     protected void updateEnemies(float delta) {
-        entityManager.updateAll(delta, player.x, player.y);
+        entityManager.updateAll(toWorldDelta(delta), player.x, player.y);
+    }
+
+    private float toWorldDelta(float delta) {
+        return slowTime.isActive(tickManager.getCurrentTick()) ? delta / SlowTime.FACTOR : delta;
+    }
+
+    private void slowDownTime() {
+        if (slowTime.start(tickManager.getCurrentTick())) SoundVariation.play(sliceSound, 1f * MasterSound);
     }
 
     protected void handleCollisions() {
@@ -444,7 +462,7 @@ public abstract class AbstractGameScreen implements Screen {
         spawnPlayer();
 
         hud = new HUD(font, shapeRenderer, heartTex, heartEmptyTex, regenHeartTex,
-                Hotbar1, Hotbar2, Hotbar3, game, entityManager, camera, uiCamera);
+                Hotbar1, Hotbar2, Hotbar3, timeGunTex, slowTime, game, entityManager, camera, uiCamera);
 
         collisionHandler = new CollisionHandler(entityManager, bullets, bloods, player,
                 popSound, tinSound, splatSound, damageFlashManager,
@@ -469,7 +487,7 @@ public abstract class AbstractGameScreen implements Screen {
                 });
 
         shootingHandler = new ShootingHandler(player, bullets, shootSound, SmgSound, ShotgunSound,
-                camera);
+                camera, this::slowDownTime);
     }
 
     private void loadMapAndRenderer() {

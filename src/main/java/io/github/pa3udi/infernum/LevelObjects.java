@@ -18,7 +18,7 @@ import java.util.Set;
  * Tiled haritasındaki obje katmanlarından okunan alanlar, objenin Name alanına göre.
  *
  * player                        oyuncunun doğduğu yer
- * pistol, shotgun, smg, bayonet yerden alınan silah
+ * pistol, shotgun, smg, bayonet, time_gun  yerden alınan silah
  * spawn                         düşmanların çıktığı alan (yoksa harita kenarı)
  * exit                          REACH_EXIT hedefinin kapısı
  * başka bir isim                levels/*.json içinde trigger, spawnArea ya da gates ile kullanılır

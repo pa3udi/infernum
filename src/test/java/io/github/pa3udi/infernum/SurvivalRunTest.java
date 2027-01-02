@@ -182,4 +182,81 @@ class SurvivalRunTest {
         assertTrue(game.glObjects.get("Program") < paused.get("Program"));
         game.frame();
     }
+
+    private void useTimeGun() {
+        game.press(Input.Keys.NUM_4);
+        game.frame();
+        game.click(Input.Buttons.LEFT);
+        game.frame();
+    }
+
+    /** Bir saniyede düşmanın aldığı yol. */
+    private float enemyStep() {
+        Enemy enemy = new Enemy(player().x + 1000, player().y, null);
+        enemy.speed = 200;
+        float before = enemy.x;
+        enemies().add(enemy);
+        for (int i = 0; i < 20; i++) {
+            screen.updateEnemies(0.05f);
+        }
+        enemies().removeValue(enemy, true);
+        return before - enemy.x;
+    }
+
+    @Test
+    void timeGunSlowsEnemiesAndSpawnsForTenSecondsThenRecharges() {
+        start("NORMAL");
+        player().damage(-100); // düşmanlar oyuncuyu öldürüp testi bitirmesin
+        assertEquals(200f, enemyStep(), 1f);
+
+        useTimeGun();
+        assertEquals(0, ((Array<?>) HeadlessGame.get(screen, "bullets")).size);
+        assertEquals(40f, enemyStep(), 1f);
+
+        enemies().clear();
+        int spawned = spawnsDuring(190);
+        assertTrue(spawned >= 1 && spawned <= 2, "yavaşken " + spawned); // 190 tick / 5 / 24
+        ticks(15);
+        assertEquals(200f, enemyStep(), 1f);
+
+        useTimeGun(); // daha dolmadı
+        assertEquals(200f, enemyStep(), 1f);
+        ticks(SlowTime.COOLDOWN_TICKS);
+        useTimeGun();
+        assertEquals(40f, enemyStep(), 1f);
+    }
+
+    @Test
+    void playerCanShootRightAfterUsingTheTimeGunButBulletsAreSlow() {
+        start("NORMAL");
+        useTimeGun();
+        game.press(Input.Keys.NUM_1);
+        game.frame();
+        game.click(Input.Buttons.LEFT);
+        game.frame();
+        Array<?> bullets = (Array<?>) HeadlessGame.get(screen, "bullets");
+        assertEquals(1, bullets.size);
+
+        Bullet bullet = (Bullet) bullets.first();
+        float x = bullet.x, y = bullet.y;
+        screen.updateBullets(0.05f);
+        assertEquals(800 * 0.05f / SlowTime.FACTOR, Math.hypot(bullet.x - x, bullet.y - y), 0.1);
+    }
+
+    private void ticks(int count) {
+        for (int i = 0; i < count; i++) {
+            game.frame(0.05f);
+            enemies().clear();
+        }
+    }
+
+    private int spawnsDuring(int ticks) {
+        int spawned = 0;
+        for (int i = 0; i < ticks; i++) {
+            game.frame(0.05f);
+            spawned += enemies().size;
+            enemies().clear();
+        }
+        return spawned;
+    }
 }

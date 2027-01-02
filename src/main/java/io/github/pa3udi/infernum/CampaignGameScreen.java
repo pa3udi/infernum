@@ -90,7 +90,7 @@ public class CampaignGameScreen extends AbstractGameScreen {
             if (--quickTimeLeft == 0) failQuickTime(currentTick);
             return;
         }
-        if (level.objectiveType == LevelConfig.ObjectiveType.SURVIVE_TIME) objectiveProgress++;
+        if (level.objectiveType == LevelConfig.ObjectiveType.SURVIVE_TIME && worldTicked) objectiveProgress++;
         if (entityManager.getAll().isEmpty()) revealObjects();
         if (!player.dead) touchObjects();
         spawnNextWave();
@@ -101,6 +101,7 @@ public class CampaignGameScreen extends AbstractGameScreen {
         if (allWavesSpawned()) return;
         WaveConfig wave = level.waves.get(waveIndex);
         if (wave.trigger != null && !touched.contains(wave.trigger)) return;
+        if (!worldTicked) return;
         waveTicks++;
         if (waveTicks >= GameTickManager.toTicks(wave.delaySeconds)) {
             String area = wave.spawnArea == null ? LevelObjects.SPAWN : wave.spawnArea;
