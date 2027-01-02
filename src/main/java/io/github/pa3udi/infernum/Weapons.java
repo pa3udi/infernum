@@ -32,7 +32,7 @@ public class Weapons {
             case SHOTGUN:
                 gunTexturePath = Assets.Textures.SHOTGUN;
                 gunScale = 2f;
-                fireRateTicks = 40;
+                fireRateTicks = 20;
                 bulletCount = 6;
                 bulletSpeed = 600f;
                 bulletSpread = 15f;

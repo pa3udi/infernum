@@ -130,6 +130,9 @@ public class CollisionHandler {
                 case AMMO_PISTOL -> 6;
                 case AMMO        -> 4; // 6 saçmanın hepsi değse de (24) ölmez
             };
+        } else if (e instanceof Enemy5) {
+            SoundVariation.play(splatSound, 1 * MasterSound);
+            return e.getHp(); // zayıf olduğu silahlardaki gibi mermi delip geçer
         }
         return 1;
     }

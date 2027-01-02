@@ -58,14 +58,14 @@ public class TutorialScreen implements Screen {
     private Player player;
 
     // ── Timerlar ──────────────────────────────────────────────────────────────
-    private GameTickManager.TickTimer shootCooldown;
+    /** Hangi silahla olursa olsun son atış. */
+    private int lastShotTick = -1_000_000;
     private GameTickManager.TickTimer hitCooldown;
     private GameTickManager.TickTimer slowdownTimer;
     private GameTickManager.TickTimer deathTimer;
     private GameTickManager.TickTimer bayonetCooldown;
     private GameTickManager.TickTimer killDelayTimer;   // öldürme sonrası bekleme
 
-    private static final int SHOOT_COOLDOWN_TICKS   = 16;
     private static final int HIT_COOLDOWN_TICKS     = 16;
     private static final int SLOWDOWN_TICKS         = 40;
     private static final int DEATH_DELAY_TICKS      = 60;
@@ -143,7 +143,6 @@ public class TutorialScreen implements Screen {
         });
 
         // Timerlar
-        shootCooldown  = new GameTickManager.TickTimer(SHOOT_COOLDOWN_TICKS);
         hitCooldown    = new GameTickManager.TickTimer(HIT_COOLDOWN_TICKS);
         slowdownTimer  = new GameTickManager.TickTimer(SLOWDOWN_TICKS);
         deathTimer     = new GameTickManager.TickTimer(DEATH_DELAY_TICKS);
@@ -223,10 +222,6 @@ public class TutorialScreen implements Screen {
             slowdownTimer.stop();
         }
 
-        // Silah değişince shoot cooldown sıfırla
-        if (player.isWeaponJustChanged()) shootCooldown.stop();
-
-        if (shootCooldown.isRunning()   && shootCooldown.isFinished(currentTick))   shootCooldown.stop();
         if (hitCooldown.isRunning()     && hitCooldown.isFinished(currentTick))     hitCooldown.stop();
         if (bayonetCooldown.isRunning() && bayonetCooldown.isFinished(currentTick)) bayonetCooldown.stop();
 
@@ -317,7 +312,7 @@ public class TutorialScreen implements Screen {
         }
         player.prevTriggerFired = triggerNow;
 
-        if (shootInput && !shootCooldown.isRunning()) {
+        if (shootInput && tickManager.getCurrentTick() - lastShotTick > w.getFireRateTicks()) {
             float baseAngle = player.getAngleToMouse(camera);
 
             Bullet.BulletType bulletType;
@@ -344,8 +339,7 @@ public class TutorialScreen implements Screen {
                 ));
             }
 
-            shootCooldown = new GameTickManager.TickTimer(w.getFireRateTicks());
-            shootCooldown.start(tickManager.getCurrentTick());
+            lastShotTick = tickManager.getCurrentTick();
         }
     }
 

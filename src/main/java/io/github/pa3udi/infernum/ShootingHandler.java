@@ -7,36 +7,32 @@ import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.utils.Array;
 
 public class ShootingHandler {
+    private static final int NEVER = -1_000_000;
+
     private Player player;
     private Array<Bullet> bullets;
     private Sound shootSound;
     private Sound smgSound;
     private Sound shotgunSound;
     private OrthographicCamera camera;
-    private ShootingListener listener;
+    /** Hangi silahla olursa olsun son atış; silah değiştirmek beklemeyi sıfırlamaz. */
+    private int lastShotTick = NEVER;
     private float MasterSound;
-
-    public interface ShootingListener {
-        void onShoot(GameTickManager.TickTimer newCooldown);
-    }
 
     public ShootingHandler(Player player, Array<Bullet> bullets,
                            Sound shootSound, Sound smgSound, Sound shotgunSound,
-                           OrthographicCamera camera, ShootingListener listener) {
+                           OrthographicCamera camera) {
         this.player       = player;
         this.bullets      = bullets;
         this.shootSound   = shootSound;
         this.smgSound     = smgSound;
         this.shotgunSound = shotgunSound;
         this.camera       = camera;
-        this.listener     = listener;
-
-
 
         this.MasterSound  = AbstractGameScreen.getMasterSound();
     }
 
-    public void handle(boolean shootCooldownRunning, int currentTick) {
+    public void handle(int currentTick) {
         if (player.dead) return;
         Weapons w = player.getWeapon();
         if (w == null) return;
@@ -53,7 +49,7 @@ public class ShootingHandler {
 
         player.prevTriggerFired = triggerNow;
 
-        if (shootInput && !shootCooldownRunning) {
+        if (shootInput && currentTick - lastShotTick > w.getFireRateTicks()) {
             float baseAngle = player.getAngleToMouse(camera);
 
             Bullet.BulletType bulletType = switch (w.getType()) {
@@ -81,9 +77,7 @@ public class ShootingHandler {
                 ));
             }
 
-            GameTickManager.TickTimer newCooldown = new GameTickManager.TickTimer(w.getFireRateTicks());
-            newCooldown.start(currentTick);
-            listener.onShoot(newCooldown);
+            lastShotTick = currentTick;
         }
     }
 }

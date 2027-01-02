@@ -11,6 +11,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.EnumSource;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -496,5 +497,78 @@ class CampaignRunTest {
         ticks(200); // bıçağın bekleme süresi
         player().useBayonet();
         assertTrue(enemy.isDead());
+    }
+
+    private Entity meetEnemy5() {
+        play(level(LevelConfig.ObjectiveType.KILL_COUNT, 2,
+                wave(0, EnemySpawner.EnemyType.ENEMY5, 1), wave(999, EnemySpawner.EnemyType.ENEMY, 1)));
+        ticks(1);
+        Enemy5 enemy = (Enemy5) enemies().first();
+        enemy.x = player().x + 100;
+        enemy.y = player().y;
+        enemy.speed = 0;
+        return enemy;
+    }
+
+    @ParameterizedTest
+    @EnumSource(Bullet.BulletType.class)
+    @SuppressWarnings("unchecked")
+    void enemy5DiesFromOneBulletOfAnyGun(Bullet.BulletType type) {
+        Entity enemy = meetEnemy5();
+        ((Array<Bullet>) HeadlessGame.get(screen, "bullets"))
+                .add(new Bullet(enemy.getX() + 32, enemy.getY() + 32, 0, type));
+        game.frame();
+        assertTrue(enemy.isDead());
+    }
+
+    @Test
+    void enemy5DiesFromOneKnifeHit() {
+        Entity enemy = meetEnemy5();
+        player().useBayonet();
+        assertTrue(enemy.isDead());
+    }
+
+    /** Silah tuşuna basar, ateş eder ve çıkan mermi sayısını döner. */
+    private int fire(int weaponKey) {
+        Array<?> bullets = (Array<?>) HeadlessGame.get(screen, "bullets");
+        bullets.clear();
+        press(weaponKey);
+        game.click(Input.Buttons.LEFT);
+        game.frame();
+        return bullets.size;
+    }
+
+    @Test
+    void switchingWeaponsDoesNotSkipTheCooldown() {
+        play(level(LevelConfig.ObjectiveType.KILL_COUNT, 1, wave(999, EnemySpawner.EnemyType.ENEMY, 1)));
+        assertEquals(6, fire(Input.Keys.NUM_2));
+        assertEquals(0, fire(Input.Keys.NUM_2)); // aynı silahı yeniden seçmek
+        assertEquals(0, fire(Input.Keys.NUM_1)); // başka silaha geçmek
+        assertEquals(0, fire(Input.Keys.NUM_2));
+
+        int pistol = new Weapons(Weapons.WeaponType.PISTOL).getFireRateTicks();
+        int shotgun = new Weapons(Weapons.WeaponType.SHOTGUN).getFireRateTicks();
+        ticks(pistol + 1);
+        assertEquals(1, fire(Input.Keys.NUM_1)); // tabancanın kendi süresi doldu
+        ticks(shotgun - 5);
+        assertEquals(0, fire(Input.Keys.NUM_2)); // son atıştan beri pompalının süresi geçmedi
+        ticks(7);
+        assertEquals(6, fire(Input.Keys.NUM_2)); // bekleme tabanca eldeyken doldu
+    }
+
+    @Test
+    void holdingTheTriggerKeepsTheOldFireRate() {
+        play(level(LevelConfig.ObjectiveType.KILL_COUNT, 1, wave(999, EnemySpawner.EnemyType.ENEMY, 1)));
+        press(Input.Keys.NUM_3);
+        game.buttons.add(Input.Buttons.LEFT);
+        int shots = 0;
+        Array<?> bullets = (Array<?>) HeadlessGame.get(screen, "bullets");
+        for (int i = 0; i < 40; i++) {
+            bullets.clear();
+            ticks(1);
+            shots += bullets.size;
+        }
+        game.buttons.clear();
+        assertEquals(10, shots); // SMG: 4 tick'te bir
     }
 }

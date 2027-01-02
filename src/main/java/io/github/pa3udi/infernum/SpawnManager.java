@@ -13,10 +13,11 @@ public class SpawnManager {
                         com.badlogic.gdx.graphics.Texture enemy2Tex,
                         com.badlogic.gdx.graphics.Texture enemy3Tex,
                         com.badlogic.gdx.graphics.Texture enemy4Tex,
+                        com.badlogic.gdx.graphics.Texture enemy5Tex,
                         java.util.Random rnd,
                         float baseSpawnInterval,
                         float minSpawnInterval) {
-        this.spawner           = new EnemySpawner(entityManager, enemyTex, enemy2Tex, enemy3Tex, enemy4Tex, rnd);
+        this.spawner           = new EnemySpawner(entityManager, enemyTex, enemy2Tex, enemy3Tex, enemy4Tex, enemy5Tex, rnd);
         this.baseSpawnInterval = baseSpawnInterval;
         this.minSpawnInterval  = minSpawnInterval;
     }

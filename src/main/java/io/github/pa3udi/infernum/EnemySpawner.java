@@ -13,7 +13,7 @@ import java.util.Random;
  */
 public class EnemySpawner {
 
-    public enum EnemyType { ENEMY, ENEMY2, ENEMY3, ENEMY4 }
+    public enum EnemyType { ENEMY, ENEMY2, ENEMY3, ENEMY4, ENEMY5 }
 
     private static final float ENEMY_SIZE = 64f;
 
@@ -22,16 +22,18 @@ public class EnemySpawner {
     private final Texture enemy2Tex;
     private final Texture enemy3Tex;
     private final Texture enemy4Tex;
+    private final Texture enemy5Tex;
     private final Random rnd;
     private TiledMapTileLayer groundLayer;
 
     public EnemySpawner(EntityManager entityManager, Texture enemyTex, Texture enemy2Tex,
-                        Texture enemy3Tex, Texture enemy4Tex, Random rnd) {
+                        Texture enemy3Tex, Texture enemy4Tex, Texture enemy5Tex, Random rnd) {
         this.entityManager = entityManager;
         this.enemyTex      = enemyTex;
         this.enemy2Tex     = enemy2Tex;
         this.enemy3Tex     = enemy3Tex;
         this.enemy4Tex     = enemy4Tex;
+        this.enemy5Tex     = enemy5Tex;
         this.rnd           = rnd;
     }
 
@@ -39,13 +41,13 @@ public class EnemySpawner {
         this.groundLayer = groundLayer;
     }
 
-    /** Rastgele tipte bir düşman: %40 ENEMY, %40 ENEMY2, %15 ENEMY3, %5 ENEMY4. */
+    /** Rastgele tipte bir düşman: %35 ENEMY, %35 ENEMY2, %15 ENEMY3, %5 ENEMY4, %10 ENEMY5. */
     public void spawnRandom() {
         // Sıra önemli: önce konum, sonra tip. Değişirse aynı seed farklı düşmanlar üretir.
         Vector2 position = randomEdgePosition();
         int roll = rnd.nextInt(20);
-        EnemyType type = roll < 8 ? EnemyType.ENEMY : roll < 16 ? EnemyType.ENEMY2
-                : roll < 19 ? EnemyType.ENEMY3 : EnemyType.ENEMY4;
+        EnemyType type = roll < 7 ? EnemyType.ENEMY : roll < 14 ? EnemyType.ENEMY2
+                : roll < 17 ? EnemyType.ENEMY3 : roll < 18 ? EnemyType.ENEMY4 : EnemyType.ENEMY5;
         add(type, position);
     }
 
@@ -84,6 +86,7 @@ public class EnemySpawner {
             case ENEMY2 -> new Enemy2(position.x, position.y, enemy2Tex);
             case ENEMY3 -> new Enemy3(position.x, position.y, enemy3Tex);
             case ENEMY4 -> new Enemy4(position.x, position.y, enemy4Tex);
+            case ENEMY5 -> new Enemy5(position.x, position.y, enemy5Tex);
         });
     }
 }
