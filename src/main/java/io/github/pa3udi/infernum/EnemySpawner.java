@@ -41,14 +41,20 @@ public class EnemySpawner {
         this.groundLayer = groundLayer;
     }
 
-    /** Rastgele tipte bir düşman: %35 ENEMY, %35 ENEMY2, %15 ENEMY3, %5 ENEMY4, %10 ENEMY5. */
+    /** Harita kenarında rastgele tipte bir düşman çıkarır. */
     public void spawnRandom() {
         // Sıra önemli: önce konum, sonra tip. Değişirse aynı seed farklı düşmanlar üretir.
         Vector2 position = randomEdgePosition();
-        int roll = rnd.nextInt(20);
-        EnemyType type = roll < 7 ? EnemyType.ENEMY : roll < 14 ? EnemyType.ENEMY2
-                : roll < 17 ? EnemyType.ENEMY3 : roll < 18 ? EnemyType.ENEMY4 : EnemyType.ENEMY5;
-        add(type, position);
+        add(randomType(), position);
+    }
+
+    private EnemyType randomType() {
+        int roll = rnd.nextInt(20); // her sayı %5
+        if (roll < 7)  return EnemyType.ENEMY;  // %35 7*5
+        if (roll < 14) return EnemyType.ENEMY2; // %35 7*5
+        if (roll < 17) return EnemyType.ENEMY3; // %15 3*5
+        if (roll < 18) return EnemyType.ENEMY4; // %5 1*5
+        return EnemyType.ENEMY5;                // %10 2*5
     }
 
     /** Verilen tipten, her biri ayrı bir rastgele kenar noktasında count adet düşman. */
